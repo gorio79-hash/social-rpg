@@ -20,13 +20,14 @@ Riferimento completo: documento di passaggio «Social simulato» (1° dicembre 2
   - il profilo individuale funziona da **qualsiasi dispositivo** (pc del laboratorio di informatica, tablet della scuola);
   - sul tablet del gruppo c'è il pulsante **«cambia profilo»**, per usarlo a turno.
 
-## 4. Le quattro fasi
-1. **Regole**: la classe decide le regole di tutto il social.
-2. **Costruzione**: ogni gruppo crea la propria pagina e i primi post, visibili solo al gruppo.
-3. **Interazione**: le pagine si aprono; tutti visitano, commentano, reagiscono, segnalano.
-4. **Riflessione**: report e discussione.
+## 4. Sezioni e fasi (aggiornato il 2 dicembre 2026)
+Per gli studenti ci sono solo due sezioni, senza indicatori di fase: l'interfaccia deve restare pulita e poco confusiva.
+1. **Regole** (ingresso + scelta delle regole). Quando chi conduce la chiude, non si torna più lì.
+2. **Social**: ogni gruppo costruisce la propria pagina e per ogni post sceglie **«🔒 solo il nostro gruppo»** (bozza) oppure **«🌍 tutti»**. Le altre pagine mostrano solo i post pubblici.
+   - **Interazione** (mi piace, commenti, segnalazioni, condivisioni, follow): chi conduce la accende quando vuole, anche già durante la costruzione.
+3. **Riflessione**: report, visibile a chi conduce.
 
-Il passaggio fra le fasi lo guida **chi conduce** dal suo pannello.
+I comandi di chi conduce (sezioni, interazione, vista conduttore) nella copia di prova si aprono con **tre tocchi sul logo**; nella versione definitiva staranno in `conduttore.html`.
 
 ## 5. Come si decidono le regole
 - **Chi conduce sceglie per ogni classe**:
@@ -53,16 +54,26 @@ Il passaggio fra le fasi lo guida **chi conduce** dal suo pannello.
 - **Nella versione 2**: profilo falso, commento offensivo, screenshot fuori contesto, trend.
 - I dati sono pensati da subito per accoglierli (tabella degli eventi del conduttore).
 
-## 10. Minorenni e privacy
-- Niente foto vere né nomi reali: solo **post-card** (testo su sfondo, emoji, sticker) e soprannomi.
-- Nessun dato personale.
+## 10. Contenuti dei post, minorenni e privacy (aggiornato il 2 dicembre 2026)
+- **Massima libertà di contenuto**: quattro tipi di post.
+  - **Card**: testo su sfondo con sticker;
+  - **Foto**: dal dispositivo (galleria o fotocamera) oppure da un link di un'immagine trovata online; ridotta automaticamente a circa 1000 px;
+  - **Video**: link YouTube, visibile dentro il post;
+  - **Link**: qualsiasi piattaforma (TikTok, Instagram, Spotify, siti), come scheda che si apre a parte.
+- Le foto e i link sono **regole del catalogo**, con impostazione iniziale «sì»: «Foto e immagini», «Video e link», «Foto con persone riconoscibili» (nessun controllo / solo con il loro consenso: domanda obbligatoria prima di pubblicare).
+- **Uso dei cellulari**: da discutere di volta in volta con la dirigenza scolastica.
+- Soprannomi inventati, nessun dato personale.
+- Nel report: **miniature** delle foto e dei video segnalati, filtrati o nascosti.
+- Versione definitiva: le foto vanno nello spazio file di Supabase e si cancellano con i dati della classe.
 - Cancellazione dei dati della classe a fine laboratorio, dopo aver scaricato il report.
 - Da verificare con la scuola: informativa e consensi; rete o hotspot.
 
 ## 11. Tecnica
 - File HTML singoli: `index.html` (studenti), `conduttore.html` (pannello), copia di prova.
 - Supabase, progetto «Escape 2.0», tabelle con prefisso `social_`, chiuse con RLS e usate tramite funzioni `security definer`; codice classe per ogni laboratorio.
-- Parola dei conduttori controllata da Supabase con `sha256(sale + parola)`.
+- Parola dei conduttori: **la stessa del Castello**, controllata da Supabase con la funzione `social_parola_ok` (creata il 2 dicembre 2026, `sha256(sale + parola normalizzata)`, solo verifica). Nella bozza la chiedono i tre tocchi sul logo; resta sbloccata finché la scheda è aperta.
+- Foto: spazio file (bucket) di Supabase dedicato, da creare con le tabelle.
 
-## 12. Primo passo in corso
-**Bozza visiva cliccabile** `socialrpg-prova.html`: un solo dispositivo, senza Supabase, con menu per saltare fra le fasi, gruppi di esempio, i tre contenitori (spazio social, pagina di gruppo, feed), editor di post-card, catalogo delle regole con interruttori funzionanti e pulsante «cambia profilo».
+## 12. Stato del lavoro
+- **Bozza cliccabile** `socialrpg-prova.html` (copiata anche in `index.html`): un solo dispositivo, senza Supabase. Versione 2 del 2 dicembre 2026: sezioni Regole/Social, interfaccia pulita, post pubblici o «solo voi», interazione attivabile, foto/video/link, nuove regole sulle immagini.
+- Prossimo passo: tempo reale con Supabase (tabelle `social_` + spazio file per le foto) e `conduttore.html`.
