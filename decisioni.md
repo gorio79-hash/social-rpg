@@ -73,6 +73,7 @@ I comandi di chi conduce (sezioni, interazione, vista conduttore) nella copia di
 - Supabase, progetto «Escape 2.0», tabelle con prefisso `social_`, chiuse con RLS e usate tramite funzioni `security definer`; codice classe per ogni laboratorio.
 - Parola dei conduttori: **la stessa del Castello**, controllata da Supabase con la funzione `social_parola_ok` (creata il 2 dicembre 2026, `sha256(sale + parola normalizzata)`, solo verifica). Nella bozza la chiedono i tre tocchi sul logo; resta sbloccata finché la scheda è aperta.
 - Foto: spazio file (bucket) di Supabase dedicato, da creare con le tabelle.
+- **Parola d'accesso del laboratorio** all'apertura di `index.html` (come nel Castello): nel file c'è solo l'impronta SHA-256 con il sale `socialrpg-accesso:`, mai la parola. Resta valida finché la scheda è aperta. La parola la conosce chi conduce (non è scritta qui perché il repository è pubblico).
 
 ## 12. Stato del lavoro
 - **Bozza cliccabile** `socialrpg-prova.html` (copiata anche in `index.html`): un solo dispositivo, senza Supabase. Versione 2 del 2 dicembre 2026: sezioni Regole/Social, interfaccia pulita, post pubblici o «solo voi», interazione attivabile, foto/video/link, nuove regole sulle immagini.
