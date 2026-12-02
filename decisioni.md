@@ -27,7 +27,11 @@ Per gli studenti ci sono solo due sezioni, senza indicatori di fase: l'interfacc
    - **Interazione** (mi piace, commenti, segnalazioni, condivisioni, follow): chi conduce la accende quando vuole, anche già durante la costruzione.
 3. **Riflessione**: report, visibile a chi conduce.
 
-I comandi di chi conduce (sezioni, interazione, vista conduttore) nella copia di prova si aprono con **tre tocchi sul logo**; nella versione definitiva staranno in `conduttore.html`.
+**Regia di chi conduce** (2 dicembre 2026): nella schermata iniziale, sotto «Entra», c'è «🎬 Entra come conduttore». Chiede la parola dei conduttori e apre una pagina di regia al posto del soprannome, con tre passi in ordine:
+1. Regole: «a voce» o «con il voto», imposta le regole o chiude la votazione, poi «Chiudi le regole e apri il social»;
+2. Social: interruttore «Interazione», «Guarda il social» (vista conduttore: vede tutto e può nascondere), Moderazione, «Chiudi il social e passa alla riflessione»;
+3. Riflessione: report, stampa, nuovo giro.
+In alto alcuni numeri dal vivo (persone entrate, post, segnalazioni, da moderare). Con le regole «a voce» gli studenti le vedono ma non possono cambiarle; a social chiuso vedono una schermata di fine.
 
 ## 5. Come si decidono le regole
 - **Chi conduce sceglie per ogni classe**:
@@ -71,7 +75,7 @@ I comandi di chi conduce (sezioni, interazione, vista conduttore) nella copia di
 ## 11. Tecnica
 - File HTML singoli: `index.html` (studenti), `conduttore.html` (pannello), copia di prova.
 - Supabase, progetto «Escape 2.0», tabelle con prefisso `social_`, chiuse con RLS e usate tramite funzioni `security definer`; codice classe per ogni laboratorio.
-- Parola dei conduttori: **la stessa del Castello**, controllata da Supabase con la funzione `social_parola_ok` (creata il 2 dicembre 2026, `sha256(sale + parola normalizzata)`, solo verifica). Nella bozza la chiedono i tre tocchi sul logo; resta sbloccata finché la scheda è aperta.
+- Parola dei conduttori: **la stessa del Castello**, controllata da Supabase con la funzione `social_parola_ok` (creata il 2 dicembre 2026, `sha256(sale + parola normalizzata)`, solo verifica). Nella bozza la chiede «Entra come conduttore»; resta valida finché la scheda è aperta.
 - Foto: spazio file (bucket) di Supabase dedicato, da creare con le tabelle.
 - **Parola d'accesso del laboratorio** all'apertura di `index.html` (come nel Castello): nel file c'è solo l'impronta SHA-256 con il sale `socialrpg-accesso:`, mai la parola. Resta valida finché la scheda è aperta. La parola la conosce chi conduce (non è scritta qui perché il repository è pubblico).
 
