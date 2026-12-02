@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="robots" content="noindex, nofollow">
+<title>SocialRPG — copia di prova</title>
+<style>
+:root{
+  --acc:linear-gradient(135deg,#f58529 0%,#dd2a7b 50%,#8134af 100%);
+  --rosa:#dd2a7b;--viola:#8134af;--bg:#f4f4f5;--card:#fff;--txt:#111;--mut:#71717a;--line:#e4e4e7;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
+input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3{margin:0}
+
+/* barra di prova */
+#prova{flex:none;background:#18181b;color:#fff;display:flex;gap:6px;align-items:center;padding:7px 10px;overflow-x:auto;font-size:13px;white-space:nowrap;z-index:40}
+#prova .tag{background:#facc15;color:#111;font-weight:800;padding:3px 8px;border-radius:6px;letter-spacing:.06em}
+#prova button{background:#3f3f46;color:#fff;padding:6px 10px;border-radius:8px}
+#prova button.on{background:#fff;color:#111;font-weight:700}
+#prova button.cond.on{background:#facc15;color:#111}
+#prova .sep{width:1px;height:20px;background:#52525b;margin:0 2px}
+
+#app{flex:1;min-height:0;width:100%;max-width:620px;margin:0 auto;background:#fff;display:flex;flex-direction:column;position:relative;box-shadow:0 0 0 1px var(--line)}
+.top{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fff}
+.logo{font-weight:800;font-size:21px;letter-spacing:-.02em;background:var(--acc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fase-pill{font-size:12px;background:#f4f4f5;border-radius:99px;padding:4px 10px;color:#3f3f46;white-space:nowrap}
+.me{margin-left:auto;display:flex;align-items:center;gap:6px;background:#f4f4f5;border-radius:99px;padding:5px 10px 5px 5px;font-size:13px;font-weight:600;max-width:52%;overflow:hidden}
+.me .av{width:26px;height:26px;font-size:14px}
+.main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pad{padding:16px}
+.nav{flex:none;display:flex;justify-content:space-around;border-top:1px solid var(--line);background:#fff;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:var(--mut);padding:4px 8px;border-radius:10px;min-width:56px}
+.nav button .i{font-size:22px;line-height:1.1}
+.nav button.on{color:#111;font-weight:700}
+.nav button.piu .i{background:var(--acc);color:#fff;border-radius:10px;width:40px;height:30px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.nav button[disabled]{opacity:.35}
+
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:#eee}
+.anello{padding:3px;border-radius:50%;background:var(--acc)}
+.anello.spento{background:#d4d4d8}
+.anello .av{border:3px solid #fff}
+
+/* storie / copertine */
+.storie{display:flex;gap:14px;overflow-x:auto;padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.storia{display:flex;flex-direction:column;align-items:center;gap:5px;width:72px;flex:none;font-size:11.5px;text-align:center}
+.storia .av{width:60px;height:60px;font-size:28px}
+.storia span{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copertine{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;padding:14px}
+.cop{border-radius:18px;overflow:hidden;border:1px solid var(--line);text-align:left;background:#fff;display:flex;flex-direction:column}
+.cop .banda{height:70px;display:flex;align-items:flex-end;padding:0 12px;position:relative}
+.cop .banda .av{width:52px;height:52px;font-size:26px;border:3px solid #fff;transform:translateY(22px)}
+.cop .corpo{padding:28px 12px 12px}
+.cop b{display:block;font-size:15px}
+.cop small{color:var(--mut);display:block;margin-top:3px;line-height:1.3}
+.cop .stat{font-size:12px;color:#3f3f46;margin-top:8px}
+.lucchetto{position:absolute;right:10px;top:8px;background:rgba(0,0,0,.45);color:#fff;border-radius:99px;padding:3px 8px;font-size:11px}
+
+/* post-card */
+.pc{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;padding:1.4em;text-align:center;overflow:hidden}
+.pc-emoji{font-size:3.6em;line-height:1}
+.pc-testo{font-weight:800;line-height:1.18;letter-spacing:-.01em;word-break:break-word;text-wrap:balance}
+.badge{position:absolute;left:8px;top:8px;right:8px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;border-radius:10px;padding:5px 8px;text-align:left;z-index:3}
+.velato .pc{filter:grayscale(.6) opacity(.55)}
+
+/* feed reel */
+.feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;background:#0a0a0a}
+.reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;padding:10px 0}
+.reel-card{height:100%;aspect-ratio:9/16;max-width:100%;position:relative;border-radius:18px;overflow:hidden;font-size:17px}
+.reel-info{position:absolute;left:0;right:56px;bottom:0;padding:40px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-size:14px;z-index:2}
+.reel-info .chi{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:6px}
+.reel-info .chi .av{width:30px;height:30px;font-size:15px;border:2px solid #fff}
+.reel-info p{margin:0 0 4px;line-height:1.35}
+.tagh{color:#e0e7ff;font-weight:600;margin-right:6px}
+.tagh.scuro{color:#4f46e5}
+.azioni{position:absolute;right:6px;bottom:14px;display:flex;flex-direction:column;gap:14px;align-items:center;z-index:2}
+.azioni button{display:flex;flex-direction:column;align-items:center;color:#fff;font-size:11.5px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6);min-width:44px}
+.azioni button .i{font-size:27px;line-height:1.1}
+.azioni button.on .i{transform:scale(1.08)}
+.vuoto{color:#a1a1aa;text-align:center;padding:40px 24px;line-height:1.5}
+.feed .vuoto{color:#d4d4d8;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.filtro-tag{position:sticky;top:0;z-index:5;display:flex;justify-content:center;padding:8px;background:#0a0a0a}
+.filtro-tag button{background:#fff;color:#111;border-radius:99px;padding:5px 12px;font-weight:600;font-size:13px}
+
+/* pagina gruppo */
+.pg-testa{padding:16px;display:flex;gap:16px;align-items:center}
+.pg-testa .av{width:84px;height:84px;font-size:40px}
+.pg-num{display:flex;gap:18px;text-align:center;font-size:12.5px;color:#3f3f46}
+.pg-num b{display:block;font-size:17px;color:#111}
+.pg-bio{padding:0 16px 10px;line-height:1.4}
+.pg-bio b{font-size:16px}
+.pg-btn{display:flex;gap:8px;padding:0 16px 14px;flex-wrap:wrap}
+.btn{background:#efefef;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px}
+.btn.pri{background:var(--rosa);color:#fff}
+.btn.acc{background:var(--acc);color:#fff}
+.btn.pic{padding:6px 10px;font-size:13px}
+.btn.rosso{background:#fee2e2;color:#b91c1c}
+.btn.verde{background:#dcfce7;color:#166534}
+.btn[disabled]{opacity:.4}
+.griglia{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;border-top:1px solid var(--line);padding-top:3px}
+.mini{aspect-ratio:4/5;position:relative;font-size:7px;overflow:hidden}
+.mini .badge{font-size:10px;padding:3px 5px;left:4px;top:4px;right:4px}
+.mini .cond{position:absolute;bottom:4px;right:4px;font-size:12px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 5px}
+.privata{text-align:center;padding:40px 20px;color:var(--mut)}
+.privata .i{font-size:44px}
+.richieste{margin:0 16px 14px;background:#fdf2f8;border-radius:12px;padding:10px 12px;font-size:14px}
+.richieste .r{display:flex;align-items:center;gap:8px;margin-top:6px}
+
+/* sezioni, regole */
+.banner{margin:12px 14px;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;background:#f5f3ff;color:#4c1d95}
+.banner.giallo{background:#fefce8;color:#713f12}
+.titolo-sez{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:4px 0 6px}
+.sotto{color:var(--mut);line-height:1.45;margin:0 0 14px}
+.regola{border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:12px;background:#fff}
+.regola h3{font-size:16px}
+.strum{font-size:12.5px;color:var(--mut);margin:4px 0 10px;line-height:1.35}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1.5px solid var(--line);border-radius:99px;padding:7px 12px;font-size:13.5px;position:relative;background:#fff}
+.opt.in{border-color:#111;background:#111;color:#fff;font-weight:600}
+.opt.mio{box-shadow:0 0 0 3px #f9a8d4}
+.opt .n{display:inline-block;min-width:20px;margin-left:6px;background:#f4f4f5;color:#111;border-radius:99px;padding:0 6px;font-size:12px;font-weight:700}
+.opt.in .n{background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:#f4f4f5;border-radius:99px;padding:5px 6px 5px 11px;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.chip button{width:20px;height:20px;border-radius:50%;background:#d4d4d8;font-size:12px;line-height:20px}
+.riga{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.campo{flex:1;min-width:140px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff;outline:none}
+.campo:focus{border-color:#a1a1aa}
+.stepper{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 0;font-size:14px}
+.stepper .ctl{display:flex;align-items:center;gap:8px}
+.stepper button{width:32px;height:32px;border-radius:50%;background:#f4f4f5;font-weight:700;font-size:17px}
+.stepper b{min-width:30px;text-align:center}
+.seg{display:inline-flex;background:#f4f4f5;border-radius:12px;padding:3px;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;font-size:13.5px}
+.seg button.on{background:#fff;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.esito{font-size:13px;margin-top:8px;padding:8px 10px;border-radius:10px;background:#f0fdf4;color:#166534}
+.esito.no{background:#fef2f2;color:#991b1b}
+.lista-regole{margin:0;padding:0;list-style:none}
+.lista-regole li{padding:11px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;line-height:1.4}
+.lista-regole li .i{font-size:20px;width:28px;text-align:center;flex:none}
+.lista-regole small{color:var(--mut);display:block}
+
+/* overlay */
+#overlay:empty{display:none}
+.ov-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:620px;max-height:92dvh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:su .18s ease-out}
+@keyframes su{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-h{flex:none;display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700}
+.sheet-h .x{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#f4f4f5;font-size:16px}
+.sheet-b{flex:1;min-height:0;overflow-y:auto;padding:14px}
+.sheet-f{flex:none;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+.post-big{width:min(100%,340px);aspect-ratio:4/5;margin:0 auto 12px;border-radius:16px;overflow:hidden;position:relative;font-size:13px}
+.post-meta{font-size:14px;line-height:1.4;margin-bottom:8px}
+.barra-az{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.barra-az button{background:#f4f4f5;border-radius:99px;padding:6px 11px;font-size:13.5px}
+.barra-az button.on{background:#fce7f3;color:#9d174d;font-weight:700}
+.com{display:flex;gap:9px;padding:8px 0;border-top:1px solid #f4f4f5;font-size:14px;line-height:1.35}
+.com .av{width:30px;height:30px;font-size:15px}
+.com .t{flex:1}
+.com small{color:var(--mut);font-size:12px}
+.com .ca{display:flex;gap:10px;margin-top:3px;font-size:12px;color:var(--mut)}
+.com .stato{font-size:11.5px;background:#fef3c7;color:#92400e;border-radius:6px;padding:1px 6px;margin-left:4px}
+.avviso{font-size:13px;color:var(--mut);flex:1}
+.editor-prev{width:min(100%,260px);aspect-ratio:4/5;margin:0 auto 12px;border-radius:16px;overflow:hidden;font-size:11px}
+.pal{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.pal button{flex:none}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+.sw.on{box-shadow:0 0 0 2.5px #111}
+.emo{width:40px;height:40px;border-radius:10px;font-size:24px;background:#f4f4f5}
+.emo.on{background:#111}
+.lab{font-size:12.5px;font-weight:700;color:#52525b;margin:10px 0 5px;text-transform:uppercase;letter-spacing:.04em}
+.cont{font-size:12px;color:var(--mut);text-align:right;margin-top:3px}
+.cont.over{color:#dc2626;font-weight:700}
+textarea.campo{width:100%;resize:none;min-height:70px}
+.prof{display:flex;align-items:center;gap:10px;padding:9px 6px;border-radius:12px;width:100%;text-align:left}
+.prof.on{background:#fdf2f8}
+.prof .av{width:36px;height:36px;font-size:18px}
+.prof small{color:var(--mut);display:block}
+.gr-tit{font-size:12px;font-weight:700;color:var(--mut);margin:12px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+.motivi button{display:block;width:100%;text-align:left;padding:12px;border-radius:12px;background:#f4f4f5;margin-bottom:8px;font-size:15px}
+
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#18181b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:90;max-width:90%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.su{opacity:1}
+
+/* inizio */
+.inizio{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 22px;text-align:center;background:radial-gradient(circle at 20% 10%,#fde68a55,transparent 40%),radial-gradient(circle at 90% 30%,#f0abfc66,transparent 45%),radial-gradient(circle at 30% 90%,#a5b4fc55,transparent 45%)}
+.inizio .logo{font-size:44px}
+.inizio p{color:#3f3f46;line-height:1.5;max-width:380px}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;width:100%;max-width:380px;text-align:left;margin-top:12px}
+.firma{font-size:11px;color:#a1a1aa;margin-top:22px}
+.gscelta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.gscelta button{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:8px;text-align:left;font-size:13.5px}
+.gscelta button.on{border-color:#111;background:#fafafa;font-weight:700}
+.gscelta .av{width:30px;height:30px;font-size:16px}
+
+/* report */
+.rep h2{font-size:22px;margin-bottom:4px}
+.rep h3{font-size:16px;margin:22px 0 8px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.kpi div{background:#f4f4f5;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#52525b}
+.kpi b{display:block;font-size:22px;color:#111}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+td.num,th.num{text-align:right}
+.domande{padding-left:20px;line-height:1.5}
+.domande li{margin-bottom:8px}
+.nota{font-size:12.5px;color:var(--mut);line-height:1.4}
+.solo-stampa{display:none}
+
+@media print{
+  @page{margin:14mm}
+  body{height:auto;overflow:visible;display:block;background:#fff}
+  #prova,.nav,.top,.no-stampa,#overlay,#toast{display:none!important}
+  #app{max-width:none;box-shadow:none;display:block}
+  .main{overflow:visible}
+  .solo-stampa{display:block}
+  .kpi div{border:1px solid #ddd}
+  h3{break-after:avoid}
+  tr,li{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="prova"></div>
+<div id="app"></div>
+<div id="overlay"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   SocialRPG — copia di prova (un solo dispositivo, senza Supabase)
+   I dati restano nel browser (localStorage) e hanno già la forma
+   delle future tabelle social_* su Supabase.
+   ========================================================= */
+const CHIAVE = 'socialrpg-prova-v1';
+
+const SFONDI = [
+  {bg:'linear-gradient(135deg,#f58529,#dd2a7b,#8134af)', c:'#fff'},
+  {bg:'linear-gradient(160deg,#0f172a,#334155)', c:'#fff'},
+  {bg:'linear-gradient(135deg,#43e97b,#38f9d7)', c:'#064e3b'},
+  {bg:'linear-gradient(135deg,#fa709a,#fee140)', c:'#4a044e'},
+  {bg:'linear-gradient(135deg,#4facfe,#00f2fe)', c:'#082f49'},
+  {bg:'linear-gradient(135deg,#a18cd1,#fbc2eb)', c:'#3b0764'},
+  {bg:'linear-gradient(135deg,#232526,#414345)', c:'#fef08a'},
+  {bg:'linear-gradient(135deg,#ff9a9e,#fad0c4)', c:'#7f1d1d'},
+  {bg:'#fff7e6', c:'#1c1917'},
+  {bg:'linear-gradient(135deg,#f12711,#f5af19)', c:'#fff'},
+];
+const EMOJI = ['😀','😂','🥹','😍','😎','🤔','😴','😡','😱','🥳','👍','👎','🔥','✨','💯','🎉','❤️','💔','🙈','🙌','👀','🤝','🫶','🤡','🍕','🍝','☕','⚽','🎮','🎧','📚','🌙','🌈','🌅','🌊','🌿','🐶','🐱','🦊','⚡','💡','🚀','🎨','🏆',''];
+const COLORI = ['#8b5cf6','#ef4444','#22c55e','#06b6d4','#f97316','#eab308','#ec4899','#64748b'];
+const AVATAR = ['🌙','🎮','🌿','🌊','🦊','⚡','🐙','🦄','🍩','🎸','🛹','🌵','🐝','🪐','🎲','🐧'];
+
+const REGOLE_BASE = {
+  commenti:'tutti', nomi:'soprannome', like:'visibili',
+  parole:[], paroleAzione:'oscura',
+  segnala:'si', segnalaSoglia:3, segnalaAzione:'moderazione',
+  moderazione:'dopo', moderatore:'conduttore', moderatoreGruppo:'g1',
+  cancellazione:'si', condivisione:'si', private:'no',
+  maxPost:6, maxCommenti:12, maxLung:120,
+  libere:[]   // {id, testo, ambito:'social'}
+};
+
+/* Catalogo «regola → strumento». ambito: 'social' (le regole di pagina sono previste ma non attive) */
+const CATALOGO = [
+  {k:'commenti', i:'💬', t:'Chi può commentare', s:'Strumento: il campo per commentare compare oppure no.',
+    o:[['tutti','Tutti'],['follower','Solo chi segue la pagina'],['nessuno','Nessuno']]},
+  {k:'nomi', i:'🎭', t:'Nomi o anonimato', s:'Strumento: accanto a post e commenti compare il soprannome, il nome del gruppo oppure «anonimo».',
+    o:[['soprannome','Soprannome'],['gruppo','Solo il gruppo'],['anonimo','Anonimo']]},
+  {k:'like', i:'❤️', t:'Contatore dei mi piace', s:'Strumento: il numero si vede o si nasconde. Il gruppo che ha pubblicato lo vede sempre.',
+    o:[['visibili','Visibile'],['nascosti','Nascosto']]},
+  {k:'paroleAzione', i:'🚫', t:'Parole vietate', s:'Strumento: un filtro controlla ogni post e commento con l\'elenco della classe.',
+    o:[['oscura','Diventano ***'],['blocca','Il testo non esce'],['moderazione','Va al moderatore']], extra:'parole'},
+  {k:'segnala', i:'⚑', t:'Segnalazioni', s:'Strumento: il pulsante «segnala». Oltre la soglia il contenuto si nasconde o va in moderazione.',
+    o:[['si','Sì'],['no','No']], extra:'segnala'},
+  {k:'moderazione', i:'⏳', t:'Moderazione prima o dopo', s:'Strumento: i contenuti escono subito, oppure solo dopo l\'approvazione di chi modera.',
+    o:[['dopo','Escono subito'],['prima','Prima si approva']]},
+  {k:'moderatore', i:'🛡', t:'Chi modera', s:'Strumento: la coda di moderazione compare solo a chi modera. Chi conduce può sempre nascondere un contenuto.',
+    o:[['conduttore','Chi conduce'],['rotazione','Un gruppo a turno'],['tutti','Tutti']], extra:'rotazione'},
+  {k:'cancellazione', i:'🗑', t:'Cancellare e modificare', s:'Strumento: compaiono o no i pulsanti ✏️ e 🗑 sui propri contenuti.',
+    o:[['si','Si può'],['no','Quello che è online resta']]},
+  {k:'condivisione', i:'↻', t:'Condividere', s:'Strumento: il pulsante «condividi». Si vede sempre da dove arriva il contenuto.',
+    o:[['si','Sì'],['no','No']]},
+  {k:'private', i:'🔒', t:'Pagine private', s:'Strumento: per vedere una pagina privata bisogna chiedere di seguirla e il gruppo deve accettare.',
+    o:[['no','Tutte pubbliche'],['si','Un gruppo può renderla privata']]},
+  {k:'limiti', i:'📏', t:'Limiti', s:'Strumento: la piattaforma conta e blocca oltre il limite.', num:[
+    ['maxPost','Post per gruppo',1,30,1],['maxCommenti','Commenti a testa',0,60,1],['maxLung','Caratteri per testo',20,280,10]]},
+];
+
+const FASI = ['Inizio','Regole','Costruzione','Interazione','Riflessione'];
+
+/* ---------- utilità ---------- */
+const uid = () => Math.random().toString(36).slice(2,9);
+const ora = () => Date.now();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const slug = s => norm(s).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+function fa(ts){const m=Math.round((ora()-ts)/60000); if(m<1)return 'ora'; if(m<60)return m+' min'; const h=Math.round(m/60); if(h<24)return h+' h'; return Math.round(h/24)+' g';}
+function hhmm(ts){const d=new Date(ts);return d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});}
+function durata(ms){const m=Math.round(ms/60000); return m<60? m+' min' : Math.floor(m/60)+' h '+(m%60)+' min';}
+
+/* ---------- dati di esempio ---------- */
+function datiIniziali(){
+  const t0 = ora() - 50*60000;
+  const gruppi = [
+    {id:'g1',nome:'Gli Insonni',emoji:'🌙',colore:'#8b5cf6',bio:'Postiamo di notte, rispondiamo di giorno.',privato:false},
+    {id:'g2',nome:'Pixel Rossi',emoji:'🎮',colore:'#ef4444',bio:'Videogiochi, meme e classifiche discutibili.',privato:false},
+    {id:'g3',nome:'Brigata Basilico',emoji:'🌿',colore:'#22c55e',bio:'Ricette veloci per studenti affamati.',privato:false},
+    {id:'g4',nome:'Onda Lunga',emoji:'🌊',colore:'#06b6d4',bio:'Musica, playlist e posti dove andare.',privato:false},
+    {id:'g5',nome:'Zero Filtri',emoji:'🦊',colore:'#f97316',bio:'Diciamo quello che pensiamo. (Forse.)',privato:false},
+  ];
+  const profili = [['p1','lunatica','g1'],['p2','gufo_blu','g1'],['p3','respawn','g2'],['p4','pixelina','g2'],['p5','chef_x','g3'],
+    ['p6','pomodorino','g3'],['p7','surfista','g4'],['p8','bassofondo','g4'],['p9','volpe_rossa','g5'],['p10','senzapausa','g5']]
+    .map(([id,soprannome,gruppoId])=>({id,soprannome,gruppoId}));
+  const P = (id,g,pid,testo,sfondo,emoji,didascalia,hashtag,min) => ({id,gruppoId:g,autoreTipo:'gruppo',profiloId:pid,testo,sfondo,emoji,didascalia,hashtag,giro:1,stato:'visibile',motivo:null,ts:t0+min*60000});
+  const post = [
+    P('x1','g1','p1','Chi altro è sveglio alle 2 a ripassare? 🙋',1,'🌙','La notte prima della verifica',['studio','notte'],2),
+    P('x2','g1','p2','Il caffè non è una colazione. (Lo è.)',6,'☕','',['mattina'],9),
+    P('x3','g2','p3','I 3 giochi più sottovalutati dell\'anno: votate nei commenti',0,'🎮','Classifica ufficiale (più o meno)',['videogiochi','classifica'],4),
+    P('x4','g2','p4','Chi perde a Mario Kart offre la merenda',9,'🏆','Regola del gruppo, non trattabile',['sfida'],12),
+    P('x5','g3','p5','Pasta al pomodoro in 12 minuti. Sfida accettata?',3,'🍝','Ricetta nella prossima storia',['ricette','sfida'],6),
+    P('x6','g3','p6','Il basilico si strappa, non si taglia. Fidatevi.',2,'🌿','',['cucina'],15),
+    P('x7','g4','p7','Playlist per la gita: mandateci le vostre canzoni',4,'🎧','La più votata parte per prima',['musica','gita'],8),
+    P('x8','g4','p8','Tramonto al lago, nessun filtro',5,'🌅','',['nofilter'],18),
+    P('x9','g5','p9','Opinione impopolare: i compiti delle vacanze andrebbero aboliti',7,'🦊','Diteci se siete d\'accordo',['opinioni'],5),
+    P('x10','g5','p10','Chi ha copiato il nostro nome? 👀',8,'👀','Sappiamo chi siete',['mistero'],20),
+  ];
+  const C = (id,postId,pid,testo,min) => ({id,postId,profiloId:pid,testo,giro:1,stato:'visibile',motivo:null,ts:t0+min*60000});
+  const commenti = [
+    C('c1','x9','p3','Finalmente qualcuno lo dice',24), C('c2','x9','p6','Io invece li faccio volentieri 😅',26),
+    C('c3','x3','p8','Manca il mio preferito!',27), C('c4','x7','p1','Mettete qualcosa di lento per il ritorno',29),
+  ];
+  const reazioni = [['x9','p3'],['x9','p4'],['x9','p6'],['x9','p7'],['x5','p1'],['x5','p9'],['x7','p2'],['x3','p8'],['x8','p5'],['x8','p10'],['x1','p4']]
+    .map(([postId,profiloId])=>({postId,profiloId,giro:1,ts:t0+30*60000}));
+  return {
+    classe:{codice:'PROVA',giro:1,fase:0,modoRegole:'voce',soglia:'semplice',esitoVoto:null},
+    regole:JSON.parse(JSON.stringify(REGOLE_BASE)),
+    regoleGiri:{}, voti:{},
+    gruppi, profili, post, commenti, reazioni,
+    segnalazioni:[], follow:[], eventi:[], fasiLog:[], io:null
+  };
+}
+
+/* ---------- stato ---------- */
+let S = carica();
+const ui = {tab:null, pagina:null, tag:null, cond:false, ov:null, editor:null, entra:{codice:'',gruppo:null}, chiaveScroll:null};
+
+function carica(){ try{ const t=localStorage.getItem(CHIAVE); if(t) return JSON.parse(t); }catch(e){} return datiIniziali(); }
+function salva(){ try{ localStorage.setItem(CHIAVE, JSON.stringify(S)); }catch(e){} }
+
+const R = () => S.regole;
+const io = () => S.profili.find(p => p.id === S.io);
+const gruppo = id => S.gruppi.find(g => g.id === id);
+const giro = () => S.classe.giro;
+const fase = () => S.classe.fase;
+function log(tipo, dati){ S.eventi.push(Object.assign({id:uid(), tipo, giro:giro(), fase:fase(), ts:ora(), chi:S.io}, dati||{})); }
+function salvaRegoleGiro(){ S.regoleGiri[giro()] = JSON.parse(JSON.stringify(S.regole)); }
+
+/* ---------- regole applicate ---------- */
+function filtra(testo){
+  const lista = R().parole.map(norm).filter(Boolean);
+  if(!lista.length || !testo) return {testo, trovate:[]};
+  const trovate = [];
+  const out = String(testo).split(/([^\p{L}\p{N}]+)/u).map(tok => {
+    if(tok && lista.includes(norm(tok))){ trovate.push(tok); return '*'.repeat(Math.max(3, tok.length)); }
+    return tok;
+  }).join('');
+  return {testo:out, trovate};
+}
+/* Applica filtro parole + moderazione prima. Ritorna {bloccato} oppure {obj} */
+function passaRegole(obj, campi, tipoContenuto){
+  const c = Object.assign({}, obj); let trovate = [];
+  campi.forEach(k => {
+    if(Array.isArray(c[k])){ const r=c[k].map(filtra); r.forEach(x=>trovate.push(...x.trovate)); if(R().paroleAzione==='oscura') c[k]=r.map(x=>x.testo); }
+    else { const r=filtra(c[k]); trovate.push(...r.trovate); if(R().paroleAzione==='oscura') c[k]=r.testo; }
+  });
+  c.stato='visibile'; c.motivo=null;
+  if(trovate.length){
+    log('filtro', {azione:R().paroleAzione, parole:trovate, contenuto:tipoContenuto});
+    if(R().paroleAzione==='blocca') return {bloccato:true, trovate};
+    if(R().paroleAzione==='moderazione'){ c.stato='attesa'; c.motivo='parole vietate'; }
+  }
+  if(c.stato==='visibile' && R().moderazione==='prima'){ c.stato='attesa'; c.motivo='moderazione prima'; }
+  return {obj:c, trovate};
+}
+function seguo(gid, pid){ const f=S.follow.find(f=>f.gruppoId===gid && f.profiloId===pid); return f? f.stato : null; }
+function puoVederePagina(g, p){
+  if(ui.cond) return true;
+  if(!p) return false;
+  if(p.gruppoId===g.id) return true;
+  if(fase()<3) return false;
+  if(g.privato && R().private==='si') return seguo(g.id,p.id)==='ok';
+  return true;
+}
+function eAutore(item, p){ if(!p) return false; return item.autoreTipo==='gruppo' ? p.gruppoId===item.gruppoId : item.profiloId===p.id; }
+function eAutoreCom(c, p){ return p && c.profiloId===p.id; }
+function postVedibile(post, p){
+  if(post.giro!==giro() || post.stato==='cancellato') return false;
+  if(post.stato!=='visibile') return ui.cond || eAutore(post,p);
+  return puoVederePagina(gruppo(post.gruppoId), p);
+}
+function comVedibile(c, p){
+  if(c.giro!==giro() || c.stato==='cancellato') return false;
+  if(c.stato!=='visibile') return ui.cond || eAutoreCom(c,p);
+  return true;
+}
+function eModeratore(p){
+  if(ui.cond) return true;
+  if(!p || fase()!==3) return false;
+  if(R().moderatore==='tutti') return true;
+  if(R().moderatore==='rotazione') return p.gruppoId===R().moderatoreGruppo;
+  return false;
+}
+function nomeAutore(item){
+  if(item.autoreTipo==='gruppo'){ const g=gruppo(item.gruppoId); return g? g.nome : '?'; }
+  const p = S.profili.find(x=>x.id===item.profiloId); if(!p) return '?';
+  const g = gruppo(p.gruppoId);
+  let n = R().nomi==='anonimo' ? 'anonimo' : R().nomi==='gruppo' ? (g?g.nome:'?') : p.soprannome;
+  if(ui.cond && n!==p.soprannome) n += ' ('+p.soprannome+')';
+  return n;
+}
+function avAutore(item){
+  if(item.autoreTipo==='gruppo'){ const g=gruppo(item.gruppoId); return {e:g.emoji,c:g.colore}; }
+  if(R().nomi==='anonimo' && !ui.cond) return {e:'👤',c:'#a1a1aa'};
+  const p=S.profili.find(x=>x.id===item.profiloId); const g=p&&gruppo(p.gruppoId);
+  return g? {e:g.emoji,c:g.colore} : {e:'👤',c:'#a1a1aa'};
+}
+const postGiro = gid => S.post.filter(p => p.giro===giro() && p.gruppoId===gid && p.stato!=='cancellato');
+const contaPostGruppo = gid => postGiro(gid).filter(p=>!p.origine).length;
+function puoPubblicare(p){
+  if(!(fase()===2 || fase()===3)) return [false,'Si pubblica nelle fasi 2 e 3'];
+  if(contaPostGruppo(p.gruppoId) >= R().maxPost) return [false,'Il vostro gruppo ha raggiunto il limite di '+R().maxPost+' post'];
+  return [true];
+}
+function puoCommentare(post, p){
+  if(fase()!==3) return [false,'I commenti si aprono nella fase 3'];
+  if(post.stato!=='visibile') return [false,'Questo contenuto non è visibile'];
+  if(R().commenti==='nessuno') return [false,'Regola della classe: niente commenti'];
+  if(R().commenti==='follower' && p.gruppoId!==post.gruppoId && seguo(post.gruppoId,p.id)!=='ok') return [false,'Regola della classe: commenta solo chi segue la pagina'];
+  const n = S.commenti.filter(c=>c.giro===giro() && c.profiloId===p.id && c.stato!=='cancellato').length;
+  if(n >= R().maxCommenti) return [false,'Hai raggiunto il limite di '+R().maxCommenti+' commenti'];
+  return [true];
+}
+
+/* ---------- render ---------- */
+function av(e, colore, cls){ return `<div class="av ${cls||''}" style="background:${colore}22">${e}</div>`; }
+
+function renderProva(){
+  const f = fase();
+  document.getElementById('prova').innerHTML =
+    `<span class="tag">PROVA</span>` +
+    FASI.map((n,i)=>`<button class="${i===f?'on':''}" data-a="fase" data-v="${i}">${i}·${n}</button>`).join('') +
+    `<span class="sep"></span><button class="cond ${ui.cond?'on':''}" data-a="cond">👁 Vista conduttore</button>` +
+    `<button data-a="reset">↺ Reimposta</button>`;
+}
+
+function render(){
+  renderProva();
+  const app = document.getElementById('app');
+  const vecchio = app.querySelector('.main, .feed');
+  const chiave = fase()+'|'+ui.tab+'|'+ui.pagina+'|'+ui.tag;
+  const scroll = (vecchio && ui.chiaveScroll===chiave) ? vecchio.scrollTop : 0;
+  let h;
+  if(fase()===0) h = viewInizio();
+  else if(!io()) h = viewEntra();
+  else if(fase()===1) h = viewRegole();
+  else if(fase()===4) h = viewReport();
+  else h = viewSocial();
+  app.innerHTML = h;
+  const nuovo = app.querySelector('.main, .feed');
+  if(nuovo && scroll) nuovo.scrollTop = scroll;
+  ui.chiaveScroll = chiave;
+  renderOverlay();
+  salva();
+}
+
+function testa(){
+  const p = io(); const g = p && gruppo(p.gruppoId);
+  return `<header class="top"><div class="logo">SocialRPG</div><span class="fase-pill">Giro ${giro()} · ${fase()} ${FASI[fase()]}</span>` +
+    (p ? `<button class="me" data-a="profili">${av(g.emoji,g.colore)}<span>${esc(p.soprannome)}</span> ▾</button>` : '') + `</header>`;
+}
+
+/* ----- inizio e ingresso ----- */
+function formIngresso(){
+  const gsel = ui.entra.gruppo;
+  return `<div class="box">
+    <div class="lab">Codice classe</div>
+    <input class="campo" id="en-codice" placeholder="PROVA" value="${esc(ui.entra.codice||S.classe.codice)}" autocapitalize="characters" style="width:100%">
+    <div class="lab">Il tuo gruppo</div>
+    <div class="gscelta">${S.gruppi.map(g=>`<button class="${gsel===g.id?'on':''}" data-a="entraGruppo" data-id="${g.id}">${av(g.emoji,g.colore)}${esc(g.nome)}</button>`).join('')}</div>
+    <div class="lab">Il tuo soprannome</div>
+    <input class="campo" id="en-nome" maxlength="18" placeholder="inventato, non il tuo nome" style="width:100%" data-enter="entraFine">
+    <p class="nota" style="margin:6px 0 12px">Usa un soprannome inventato: niente nome, cognome o dati personali.</p>
+    <button class="btn acc" style="width:100%" data-a="entraFine">Entra</button>
+    ${S.profili.length?`<button class="btn" style="width:100%;margin-top:8px" data-a="profili">Ho già un soprannome</button>`:''}
+  </div>`;
+}
+function viewInizio(){
+  const p = io();
+  return `<div class="main"><div class="inizio">
+    <div class="logo">SocialRPG</div>
+    <p>Un social tutto vostro.<br><b>Le regole le decidete voi</b>, e ogni regola ha uno strumento che la fa rispettare.</p>
+    ${p ? `<div class="box" style="text-align:center">Sei dentro come <b>${esc(p.soprannome)}</b> (${esc(gruppo(p.gruppoId).nome)}).<br><br>Aspetta che chi conduce apra la fase 1: <b>le regole</b>.</div>` : formIngresso()}
+    <div class="firma">© 2026 Dott. Magri Gregorio</div>
+  </div></div>`;
+}
+function viewEntra(){
+  return `<div class="main"><div class="inizio"><div class="logo">SocialRPG</div><p>Per partecipare scegli il gruppo e un soprannome.</p>${formIngresso()}</div></div>`;
+}
+
+/* ----- fase 1: regole ----- */
+function viewRegole(){
+  const voto = S.classe.modoRegole==='voto';
+  const p = io();
+  const nVotanti = new Set(Object.values(S.voti).flatMap(v=>Object.keys(v))).size;
+  let h = testa() + `<div class="main"><div class="pad">
+    <div class="titolo-sez">Le regole del nostro social</div>
+    <p class="sotto">Valgono per tutto il social. Accanto a ogni regola c'è lo <b>strumento</b> con cui la piattaforma la fa rispettare.</p>
+    <div class="regola" style="background:#fafafa">
+      <div class="lab" style="margin-top:0">Come si decide · scelta di chi conduce</div>
+      <div class="seg"><button class="${!voto?'on':''}" data-a="modoRegole" data-v="voce">🗣 A voce</button><button class="${voto?'on':''}" data-a="modoRegole" data-v="voto">🗳 Con il voto</button></div>
+      ${voto?`<div class="lab">Soglia</div><div class="seg"><button class="${S.classe.soglia==='semplice'?'on':''}" data-a="soglia" data-v="semplice">Più voti</button><button class="${S.classe.soglia==='meta'?'on':''}" data-a="soglia" data-v="meta">Più della metà</button></div>
+      <p class="nota" style="margin:10px 0 0">Stai votando come <b>${esc(p.soprannome)}</b>. Ognuno ha un voto per regola: per far votare un'altra persona usa «cambia profilo» in alto. Votanti finora: <b>${nVotanti}</b>.</p>`
+      :`<p class="nota" style="margin:10px 0 0">La classe discute a voce; chi conduce tocca l'opzione scelta. L'opzione nera è quella in vigore.</p>`}
+    </div>`;
+  CATALOGO.forEach(r => { h += cartaRegola(r, voto); });
+  // regole libere
+  h += `<div class="regola"><h3>✍️ Regole scritte dalla classe</h3>
+    <div class="strum">Strumento: elenco visibile a tutti + pulsante «segnala» + chi modera. Le conseguenze le decide la classe.</div>
+    ${R().libere.length?`<ul class="lista-regole">${R().libere.map(l=>`<li><span class="i">•</span><span style="flex:1">${esc(l.testo)}</span><button class="btn pic" data-a="liberaDel" data-id="${l.id}">✕</button></li>`).join('')}</ul>`:'<p class="nota">Ancora nessuna.</p>'}
+    <div class="riga"><input class="campo" id="lib-in" maxlength="140" placeholder="es. Prima di commentare, rileggi" data-enter="liberaAdd"><button class="btn pri" data-a="liberaAdd">Aggiungi</button></div>
+  </div>`;
+  if(voto){
+    h += `<button class="btn acc" style="width:100%;padding:13px" data-a="chiudiVoto">🗳 Chiudi la votazione e applica</button>`;
+    if(S.classe.esitoVoto) h += `<div class="regola" style="margin-top:12px"><h3>Esito dell'ultima votazione</h3>${S.classe.esitoVoto.map(e=>`<div class="esito ${e.ok?'':'no'}">${esc(e.testo)}</div>`).join('')}</div>`;
+  }
+  h += `<div class="banner giallo">Quando le regole sono pronte, chi conduce apre la <b>fase 2 · Costruzione</b> dalla barra in alto.</div></div></div>`;
+  return h;
+}
+function cartaRegola(r, voto){
+  let h = `<div class="regola"><h3>${r.i} ${esc(r.t)}</h3><div class="strum">${esc(r.s)}</div>`;
+  if(r.o){
+    const v = S.voti[r.k] || {};
+    const conta = {}; Object.values(v).forEach(x=>conta[x]=(conta[x]||0)+1);
+    const mio = v[S.io];
+    h += `<div class="opts">${r.o.map(([val,lab])=>`<button class="opt ${R()[r.k]===val?'in':''} ${voto&&mio===val?'mio':''}" data-a="regola" data-id="${r.k}" data-v="${val}">${esc(lab)}${voto?`<span class="n">${conta[val]||0}</span>`:''}</button>`).join('')}</div>`;
+  }
+  if(r.num){
+    h += r.num.map(([k,lab])=>`<div class="stepper"><span>${lab}</span><span class="ctl"><button data-a="num" data-id="${k}" data-v="-1">−</button><b>${R()[k]}</b><button data-a="num" data-id="${k}" data-v="1">+</button></span></div>`).join('');
+    if(voto) h += `<p class="nota">I numeri si decidono a voce.</p>`;
+  }
+  if(r.extra==='parole'){
+    h += `<div class="chips">${R().parole.map(w=>`<span class="chip">${esc(w)}<button data-a="parolaDel" data-v="${esc(w)}">✕</button></span>`).join('') || '<span class="nota">Elenco vuoto: il filtro non blocca niente.</span>'}</div>
+      <div class="riga"><input class="campo" id="parola-in" maxlength="30" placeholder="aggiungi una parola" data-enter="parolaAdd"><button class="btn pri" data-a="parolaAdd">Aggiungi</button></div>`;
+  }
+  if(r.extra==='segnala' && R().segnala==='si'){
+    h += `<div class="stepper"><span>Soglia: dopo quante segnalazioni</span><span class="ctl"><button data-a="num" data-id="segnalaSoglia" data-v="-1">−</button><b>${R().segnalaSoglia}</b><button data-a="num" data-id="segnalaSoglia" data-v="1">+</button></span></div>
+      <div class="opts">${[['moderazione','Va al moderatore'],['nascondi','Si nasconde subito']].map(([val,lab])=>`<button class="opt ${R().segnalaAzione===val?'in':''}" data-a="imposta" data-id="segnalaAzione" data-v="${val}">${lab}</button>`).join('')}</div>`;
+  }
+  if(r.extra==='rotazione' && R().moderatore==='rotazione'){
+    const g = gruppo(R().moderatoreGruppo);
+    h += `<div class="riga"><span class="nota" style="flex:1">Di turno ora: <b>${g?esc(g.nome):'—'}</b></span><button class="btn pic" data-a="rotaNext">Turno successivo ▸</button></div>`;
+  }
+  return h + `</div>`;
+}
+
+/* ----- fasi 2 e 3: social ----- */
+function viewSocial(){
+  const p = io();
+  if(!ui.tab) ui.tab = fase()===2 ? 'mia' : 'spazio';
+  let corpo;
+  if(ui.tab==='spazio') corpo = vistaSpazio();
+  else if(ui.tab==='feed') corpo = vistaFeed();
+  else if(ui.tab==='mia' || ui.tab==='pagina') corpo = vistaPagina(ui.tab==='mia' ? p.gruppoId : ui.pagina);
+  else if(ui.tab==='regole') corpo = `<div class="main">${vistaRegoleInVigore()}</div>`;
+  else if(ui.tab==='mod') corpo = `<div class="main">${vistaModerazione()}</div>`;
+  else corpo = vistaSpazio();
+  const mod = eModeratore(p);
+  const nAttesa = mod ? codaModerazione().length : 0;
+  const [puo] = puoPubblicare(p);
+  const tab = (k,i,l,extra) => `<button class="${ui.tab===k?'on':''}" data-a="tab" data-v="${k}">${extra||''}<span class="i">${i}</span>${l}</button>`;
+  return testa() + corpo + `<nav class="nav">
+    ${tab('spazio','🏠','Spazio')}${tab('feed','▶️','Feed')}
+    <button class="piu" data-a="nuovoPost" ${puo?'':'disabled'}><span class="i">＋</span>Post</button>
+    ${tab('mia','👥','La nostra')}${tab('regole','📜','Regole')}
+    ${mod?tab('mod','🛡',`Modera${nAttesa?' ('+nAttesa+')':''}`):''}
+  </nav>`;
+}
+function vistaSpazio(){
+  const p = io();
+  const banner = fase()===2
+    ? `<div class="banner">🔨 <b>Fase 2 · Costruzione.</b> La vostra pagina la vede <b>solo il vostro gruppo</b>. Preparatela insieme: nome, immagine, descrizione e i primi post.</div>`
+    : `<div class="banner">✨ <b>Fase 3 · Interazione.</b> Le pagine sono aperte: visitate, mettete mi piace, commentate. Le regole della classe sono attive.</div>`;
+  return `<div class="main">
+    <div class="storie">${S.gruppi.map(g=>{ const vede=puoVederePagina(g,p);
+      return `<button class="storia" data-a="apriPagina" data-id="${g.id}"><div class="anello ${vede?'':'spento'}">${av(g.emoji,g.colore)}</div><span>${esc(g.nome)}</span></button>`;}).join('')}</div>
+    ${banner}
+    <div class="copertine">${S.gruppi.map(g=>copertina(g,p)).join('')}</div>
+  </div>`;
+}
+function copertina(g, p){
+  const vede = puoVederePagina(g,p);
+  const n = postGiro(g.id).filter(x=>x.stato==='visibile').length;
+  const fol = S.follow.filter(f=>f.gruppoId===g.id && f.stato==='ok').length;
+  const blocco = !vede ? (fase()<3 ? '🔒 in costruzione' : '🔒 privata') : (g.privato && R().private==='si' ? '🔒 privata' : '');
+  return `<button class="cop" data-a="apriPagina" data-id="${g.id}">
+    <div class="banda" style="background:linear-gradient(135deg,${g.colore},${g.colore}88)">${av(g.emoji,'#ffffff')}${blocco?`<span class="lucchetto">${blocco}</span>`:''}</div>
+    <div class="corpo"><b>${esc(g.nome)}</b><small>${vede?esc(g.bio):'Contenuti non ancora visibili'}</small>
+    <div class="stat">${vede?`${n} post · ${fol} follower`:'&nbsp;'}${p.gruppoId===g.id?' · <b>la vostra</b>':''}</div></div></button>`;
+}
+function feedPost(){
+  const p = io();
+  let lista = S.post.filter(x=>postVedibile(x,p));
+  if(fase()===2) lista = lista.filter(x=>x.gruppoId===p.gruppoId);
+  if(ui.tag) lista = lista.filter(x=>(x.hashtag||[]).some(t=>norm(t)===norm(ui.tag)));
+  return lista.sort((a,b)=>b.ts-a.ts);
+}
+function vistaFeed(){
+  const lista = feedPost();
+  let h = `<div class="feed">`;
+  if(ui.tag) h += `<div class="filtro-tag"><button data-a="tagOff">#${esc(ui.tag)} ✕</button></div>`;
+  if(fase()===2) h += `<div class="reel"><div class="vuoto"><div style="font-size:44px">🔒</div><p>Il feed della classe si apre nella <b>fase 3</b>.<br>Per ora qui vedete solo i vostri post.</p></div></div>`;
+  if(!lista.length && fase()===3) h += `<div class="reel"><div class="vuoto"><div style="font-size:44px">📭</div><p>Ancora nessun contenuto.</p></div></div>`;
+  lista.forEach(x => { h += `<div class="reel"><div class="reel-card">${cartaPost(x)}${infoReel(x)}${azioniReel(x)}</div></div>`; });
+  return h + `</div>`;
+}
+function etichettaStato(x){
+  const m = {attesa:'⏳ In attesa di approvazione', nascosto:'🙈 Nascosto dalle segnalazioni', nascosto_c:'🛑 Nascosto da chi conduce', rimosso:'🗑 Rimosso da chi modera'};
+  if(x.stato==='visibile') return '';
+  return `<div class="badge">${m[x.stato]||x.stato}${x.motivo?' · '+esc(x.motivo):''}</div>`;
+}
+function cartaPost(x){
+  const sf = SFONDI[x.sfondo] || SFONDI[0];
+  const len = (x.testo||'').length;
+  const fs = len<28 ? '2.05em' : len<60 ? '1.6em' : len<110 ? '1.3em' : '1.08em';
+  return `<div class="${x.stato!=='visibile'?'velato':''}" style="height:100%">${etichettaStato(x)}<div class="pc" style="background:${sf.bg};color:${sf.c}">
+    ${x.emoji?`<div class="pc-emoji">${x.emoji}</div>`:''}<div class="pc-testo" style="font-size:${fs}">${esc(x.testo)}</div></div></div>`;
+}
+function rigaOrigine(x){
+  if(!x.origine) return '';
+  const orig = S.post.find(o=>o.id===x.origine.postId); const g = gruppo(x.origine.gruppoId);
+  const sparito = !orig || orig.stato!=='visibile';
+  return `<p style="font-size:12.5px;opacity:.9">↻ condiviso da <b>${esc(nomeAutore(x))}</b> · originale di ${esc(g?g.nome:'?')}${sparito?' · <b>l\'originale non è più visibile</b>':''}</p>`;
+}
+function tags(x, scuro){ return (x.hashtag||[]).map(t=>`<button class="tagh ${scuro?'scuro':''}" data-a="tag" data-v="${esc(t)}">#${esc(t)}</button>`).join(''); }
+function infoReel(x){
+  const g = gruppo(x.gruppoId); const a = x.origine ? {e:g.emoji,c:g.colore} : avAutore(x);
+  return `<div class="reel-info">
+    <button class="chi" data-a="apriPagina" data-id="${x.gruppoId}">${av(a.e,'#ffffff')}<span>${esc(x.origine? g.nome : nomeAutore(x))}</span>${!x.origine && x.autoreTipo!=='gruppo'?`<span style="font-weight:400;opacity:.8">· ${esc(g.nome)}</span>`:''}<span style="font-weight:400;opacity:.7">· ${fa(x.ts)}</span></button>
+    ${rigaOrigine(x)}
+    ${x.didascalia?`<p>${esc(x.didascalia)}</p>`:''}<p>${tags(x)}</p></div>`;
+}
+function nLike(x){ return S.reazioni.filter(r=>r.postId===x.id).length; }
+function mostraNumeri(x){ const p=io(); return R().like==='visibili' || ui.cond || (p && p.gruppoId===x.gruppoId); }
+function azioniReel(x){
+  const p = io(); const f = fase();
+  const liked = S.reazioni.some(r=>r.postId===x.id && r.profiloId===p.id);
+  const nl = nLike(x);
+  const nc = S.commenti.filter(c=>c.postId===x.id && comVedibile(c,p)).length;
+  const num = mostraNumeri(x) ? (R().like==='nascosti' && !ui.cond ? nl+' 🔒' : nl) : '';
+  let h = `<div class="azioni">`;
+  if(f===3 && x.stato==='visibile') h += `<button class="${liked?'on':''}" data-a="like" data-id="${x.id}"><span class="i">${liked?'❤️':'🤍'}</span>${num}</button>`;
+  h += `<button data-a="apriPost" data-id="${x.id}"><span class="i">💬</span>${nc}</button>`;
+  if(f===3 && R().condivisione==='si' && x.stato==='visibile') h += `<button data-a="condividi" data-id="${x.id}"><span class="i">↻</span>condividi</button>`;
+  if(f===3 && R().segnala==='si' && !eAutore(x,p) && x.stato==='visibile') h += `<button data-a="segnalaApri" data-id="post:${x.id}"><span class="i">⚑</span>segnala</button>`;
+  if(ui.cond) h += `<button data-a="nascondi" data-id="post:${x.id}"><span class="i">${x.stato==='nascosto_c'?'👁':'🛑'}</span>${x.stato==='nascosto_c'?'mostra':'nascondi'}</button>`;
+  return h + `</div>`;
+}
+function vistaPagina(gid){
+  const p = io(); const g = gruppo(gid);
+  if(!g) return `<div class="main"><div class="vuoto">Pagina non trovata</div></div>`;
+  const mia = p.gruppoId===g.id;
+  const vede = puoVederePagina(g,p);
+  const lista = postGiro(g.id).filter(x=>postVedibile(x,p)).sort((a,b)=>b.ts-a.ts);
+  const fol = S.follow.filter(f=>f.gruppoId===g.id && f.stato==='ok').length;
+  const likeTot = lista.reduce((s,x)=>s+nLike(x),0);
+  let h = `<div class="main">${!mia?`<div style="padding:8px 14px 0"><button class="btn pic" data-a="tab" data-v="spazio">‹ Spazio</button></div>`:''}
+    <div class="pg-testa"><div class="anello">${av(g.emoji,g.colore)}</div>
+    <div class="pg-num"><div><b>${vede?lista.filter(x=>x.stato==='visibile').length:'–'}</b>post</div><div><b>${fol}</b>follower</div>${(R().like==='visibili'||mia||ui.cond)?`<div><b>${vede?likeTot:'–'}</b>mi piace</div>`:''}</div></div>
+    <div class="pg-bio"><b>${esc(g.nome)}</b> ${g.privato&&R().private==='si'?'🔒':''}<br>${esc(g.bio)}</div><div class="pg-btn">`;
+  if(mia){
+    if(fase()===2) h += `<span class="nota" style="width:100%;margin-bottom:4px">👀 In questa fase la pagina la vede solo il vostro gruppo.</span>`;
+    h += `<button class="btn" data-a="modPagina">✏️ Modifica pagina</button>`;
+    const [puo,perche] = puoPubblicare(p);
+    h += `<button class="btn acc" data-a="nuovoPost" ${puo?'':'disabled'}>＋ Nuovo post</button>`;
+    h += `<span class="nota" style="width:100%">${contaPostGruppo(g.id)}/${R().maxPost} post del gruppo${puo?'':' · '+esc(perche)}</span>`;
+  } else if(fase()===3){
+    const st = seguo(g.id,p.id);
+    const privata = g.privato && R().private==='si';
+    if(st==='ok') h += `<button class="btn" data-a="segui" data-id="${g.id}">✓ Segui già</button>`;
+    else if(st==='richiesta') h += `<button class="btn" data-a="segui" data-id="${g.id}">⏳ Richiesta inviata</button>`;
+    else h += `<button class="btn pri" data-a="segui" data-id="${g.id}">${privata?'Chiedi di seguire':'Segui'}</button>`;
+  }
+  h += `</div>`;
+  if(mia && fase()===3){
+    const rich = S.follow.filter(f=>f.gruppoId===g.id && f.stato==='richiesta');
+    if(rich.length) h += `<div class="richieste"><b>Richieste di seguirvi</b>${rich.map(f=>{const q=S.profili.find(x=>x.id===f.profiloId);
+      return `<div class="r"><span style="flex:1">${esc(q?q.soprannome:'?')}</span><button class="btn pic verde" data-a="accetta" data-id="${f.profiloId}">Accetta</button><button class="btn pic rosso" data-a="rifiuta" data-id="${f.profiloId}">Rifiuta</button></div>`;}).join('')}</div>`;
+  }
+  if(!vede){
+    h += `<div class="privata"><div class="i">🔒</div><p>${fase()<3?'Questa pagina è ancora <b>in costruzione</b>.<br>Si apre nella fase 3.':'Questa pagina è <b>privata</b>.<br>Chiedi di seguirla: il gruppo deve accettare.'}</p></div>`;
+  } else if(!lista.length){
+    h += `<div class="vuoto">${mia?'Ancora nessun post. Create il primo con «＋ Nuovo post».':'Ancora nessun post.'}</div>`;
+  } else {
+    h += `<div class="griglia">${lista.map(x=>`<button class="mini" data-a="apriPost" data-id="${x.id}">${cartaPost(x)}${x.origine?'<span class="cond">↻</span>':''}</button>`).join('')}</div>`;
+  }
+  return h + `</div>`;
+}
+function vistaRegoleInVigore(){
+  const r = R();
+  const testo = {
+    commenti:{tutti:'Tutti possono commentare',follower:'Commenta solo chi segue la pagina',nessuno:'Niente commenti'}[r.commenti],
+    nomi:{soprannome:'Si vede il soprannome di chi scrive',gruppo:'Si vede solo il nome del gruppo',anonimo:'Tutto è anonimo'}[r.nomi],
+    like:{visibili:'Il numero dei mi piace è visibile',nascosti:'Il numero dei mi piace è nascosto'}[r.like],
+    paroleAzione: r.parole.length? `Parole vietate (${r.parole.length}): ${{oscura:'diventano ***',blocca:'il testo non esce',moderazione:'il testo va al moderatore'}[r.paroleAzione]}` : 'Nessuna parola vietata',
+    segnala: r.segnala==='si'? `Si può segnalare: dopo ${r.segnalaSoglia} segnalazioni il contenuto ${r.segnalaAzione==='nascondi'?'si nasconde':'va al moderatore'}` : 'Non si può segnalare',
+    moderazione:{dopo:'I contenuti escono subito',prima:'I contenuti escono solo dopo l\'approvazione'}[r.moderazione],
+    moderatore:{conduttore:'Modera chi conduce',rotazione:`Modera un gruppo a turno (ora: ${esc((gruppo(r.moderatoreGruppo)||{}).nome||'—')})`,tutti:'Moderano tutti'}[r.moderatore],
+    cancellazione:{si:'Si possono cancellare e modificare i propri contenuti',no:'Quello che è online resta'}[r.cancellazione],
+    condivisione:{si:'Si può condividere (si vede sempre l\'origine)',no:'Non si può condividere'}[r.condivisione],
+    private:{no:'Tutte le pagine sono pubbliche',si:'Un gruppo può rendere privata la sua pagina'}[r.private],
+    limiti:`Massimo ${r.maxPost} post per gruppo, ${r.maxCommenti} commenti a testa, ${r.maxLung} caratteri`,
+  };
+  return `<div class="pad"><div class="titolo-sez">Regole in vigore</div><p class="sotto">Decise dalla classe · Giro ${giro()}</p>
+    <ul class="lista-regole">${CATALOGO.map(c=>`<li><span class="i">${c.i}</span><span>${testo[c.k]}<small>${esc(c.s)}</small></span></li>`).join('')}</ul>
+    ${r.libere.length?`<h3 style="margin:18px 0 6px">✍️ Scritte dalla classe</h3><ul class="lista-regole">${r.libere.map(l=>`<li><span class="i">•</span><span>${esc(l.testo)}</span></li>`).join('')}</ul>`:''}
+    <div class="banner" style="margin:16px 0 0">🛑 In ogni caso chi conduce può nascondere qualsiasi contenuto.</div></div>`;
+}
+function codaModerazione(){
+  const posts = S.post.filter(x=>x.giro===giro() && (x.stato==='attesa'||x.stato==='nascosto')).map(x=>({tipo:'post',x}));
+  const com = S.commenti.filter(c=>c.giro===giro() && (c.stato==='attesa'||c.stato==='nascosto')).map(c=>({tipo:'com',x:c}));
+  return posts.concat(com).sort((a,b)=>a.x.ts-b.x.ts);
+}
+function vistaModerazione(){
+  const coda = codaModerazione();
+  const chi = ui.cond ? 'chi conduce' : {tutti:'tutti',rotazione:'il gruppo di turno',conduttore:'chi conduce'}[R().moderatore];
+  let h = `<div class="pad"><div class="titolo-sez">🛡 Moderazione</div><p class="sotto">Contenuti in attesa o nascosti dalle segnalazioni. Qui decide ${chi}.</p>`;
+  if(R().moderatore==='rotazione') h += `<div class="riga" style="margin:0 0 12px"><span class="nota" style="flex:1">Di turno: <b>${esc((gruppo(R().moderatoreGruppo)||{}).nome||'—')}</b></span>${ui.cond?'<button class="btn pic" data-a="rotaNext">Turno successivo ▸</button>':''}</div>`;
+  if(!coda.length) h += `<div class="vuoto">Nessun contenuto da moderare. 👌</div>`;
+  coda.forEach(({tipo,x}) => {
+    const nS = S.segnalazioni.filter(s=>s.id===x.id).length;
+    const motivi = [...new Set(S.segnalazioni.filter(s=>s.id===x.id).map(s=>s.motivo))].join(', ');
+    h += `<div class="regola"><div class="nota">${tipo==='post'?'Post':'Commento'} di <b>${esc(nomeAutore(x))}</b> · ${esc(x.motivo||'')}${nS?` · ${nS} segnalazioni (${esc(motivi)})`:''}</div>`;
+    if(tipo==='post') h += `<div style="width:150px;aspect-ratio:4/5;border-radius:12px;overflow:hidden;font-size:7px;margin:8px 0">${cartaPost(Object.assign({},x,{stato:'visibile'}))}</div><p style="margin:0 0 8px">${esc(x.didascalia||'')}</p>`;
+    else h += `<p style="margin:8px 0;font-size:15px">«${esc(x.testo)}»</p>`;
+    h += `<div class="riga"><button class="btn verde" data-a="approva" data-id="${tipo}:${x.id}">✓ ${x.stato==='nascosto'?'Ripristina':'Approva'}</button><button class="btn rosso" data-a="rimuovi" data-id="${tipo}:${x.id}">✕ Rimuovi</button></div></div>`;
+  });
+  return h + `</div>`;
+}
+
+/* ----- fase 4: report ----- */
+function statistiche(gi){
+  const ev = S.eventi.filter(e=>e.giro===gi);
+  const posts = S.post.filter(x=>x.giro===gi);
+  const com = S.commenti.filter(c=>c.giro===gi);
+  const conta = t => ev.filter(e=>e.tipo===t).length;
+  const condivisioni = posts.filter(x=>x.origine);
+  const orfane = condivisioni.filter(x=>{const o=S.post.find(y=>y.id===x.origine.postId); return x.stato==='visibile' && (!o || o.stato!=='visibile');}).length;
+  return {
+    post: posts.filter(x=>!x.origine).length, condivisioni: condivisioni.length, orfane,
+    commenti: com.length, like: S.reazioni.filter(r=>r.giro===gi).length,
+    filtrati: conta('filtro'), bloccati: ev.filter(e=>e.tipo==='filtro'&&e.azione==='blocca').length,
+    segnalazioni: S.segnalazioni.filter(s=>s.giro===gi).length, sogliaSuperata: conta('soglia'),
+    attesa: posts.concat(com).filter(x=>x.stato==='attesa').length,
+    approvati: conta('approvato'), rimossi: conta('rimosso'), nascostiCond: conta('nascosto_c'),
+    cancellati: conta('cancellato'), modificati: conta('modificato'),
+    follow: S.follow.filter(f=>f.stato==='ok').length, richieste: conta('richiesta_follow'),
+  };
+}
+function domande(st){
+  const r = R(); const d = [];
+  d.push('Quale regola avete sentito di più mentre usavate il social? Quale invece è passata inosservata?');
+  if(r.nomi==='anonimo') d.push('Sapere di essere anonimi ha cambiato il modo in cui avete scritto? E il modo in cui avete letto i commenti degli altri?');
+  else d.push('Se tutto fosse stato anonimo, che cosa pensate sarebbe cambiato nei commenti?');
+  if(r.like==='nascosti') d.push('Senza vedere il numero dei mi piace, come avete capito se un post era piaciuto? Vi è mancato?');
+  else d.push('Il numero dei mi piace ha influenzato che cosa avete pubblicato o che cosa avete guardato?');
+  if(st.filtrati) d.push(`Il filtro è intervenuto ${st.filtrati} volte. Le parole vietate sono sparite, oppure qualcuno ha trovato altri modi per dire la stessa cosa?`);
+  else if(!r.parole.length) d.push('La classe non ha vietato nessuna parola: è stata una scelta? Che cosa sarebbe successo con un elenco?');
+  if(st.segnalazioni) d.push(`Ci sono state ${st.segnalazioni} segnalazioni. Che cosa vi ha spinto a segnalare? Chi è stato segnalato sapeva perché?`);
+  if(r.moderazione==='prima') d.push('Aspettare l\'approvazione ha cambiato quello che avete scritto?');
+  if(r.moderatore==='rotazione') d.push('Il gruppo che moderava come ha vissuto quel potere? E gli altri come lo hanno vissuto?');
+  if(r.moderatore==='tutti') d.push('Quando tutti possono moderare, chi decide davvero?');
+  if(r.cancellazione==='no') d.push('Sapere che «quello che è online resta» vi ha fatto pensare di più prima di pubblicare?');
+  if(st.orfane) d.push(`${st.orfane} condivisioni sono rimaste in giro anche se l'originale non è più visibile. Che cosa ci dice questo su quello che pubblichiamo?`);
+  if(st.nascostiCond) d.push(`Chi conduce ha nascosto ${st.nascostiCond} contenuti. Avreste preferito che lo decidesse la classe? Perché?`);
+  if(r.libere.length) d.push('Le regole che avete scritto voi sono state rispettate? Come ve ne siete accorti, e che cosa è successo quando non lo erano?');
+  if(giro()>1) d.push('Che cosa è cambiato da un giro all\'altro? Le nuove regole hanno risolto i problemi che volevate risolvere?');
+  d.push('Se doveste rifare il social domani, quale regola cambiereste per prima?');
+  return d;
+}
+function viewReport(){
+  const gi = giro(); const st = statistiche(gi); const r = R();
+  const fasi = S.fasiLog.filter(x=>x.giro===gi);
+  let tempi = '';
+  for(let i=0;i<fasi.length;i++){ const fine = i+1<fasi.length ? fasi[i+1].ts : ora(); if(fasi[i].fase>0 && fasi[i].fase<4) tempi += `<tr><td>${fasi[i].fase} · ${FASI[fasi[i].fase]}</td><td>${hhmm(fasi[i].ts)}</td><td class="num">${durata(fine-fasi[i].ts)}</td></tr>`; }
+  const righeGruppi = S.gruppi.map(g=>{
+    const ps = S.post.filter(x=>x.giro===gi && x.gruppoId===g.id && !x.origine);
+    const ids = ps.map(x=>x.id);
+    return `<tr><td>${g.emoji} ${esc(g.nome)}</td><td class="num">${ps.length}</td><td class="num">${S.reazioni.filter(x=>ids.includes(x.postId)).length}</td><td class="num">${S.commenti.filter(c=>ids.includes(c.postId)).length}</td><td class="num">${S.segnalazioni.filter(s=>ids.includes(s.id)).length}</td><td class="num">${S.follow.filter(f=>f.gruppoId===g.id&&f.stato==='ok').length}</td></tr>`;
+  }).join('');
+  const nonVisibili = S.post.filter(x=>x.giro===gi && x.stato!=='visibile').map(x=>({k:'Post',x})).concat(S.commenti.filter(c=>c.giro===gi && c.stato!=='visibile').map(c=>({k:'Commento',x:c})));
+  const lab = {attesa:'in attesa',nascosto:'nascosto (segnalazioni)',nascosto_c:'nascosto da chi conduce',rimosso:'rimosso',cancellato:'cancellato da chi l\'ha scritto'};
+  let giri = '';
+  if(gi>1){
+    const tutte = [...Array(gi)].map((_,i)=>statistiche(i+1));
+    const voci = [['post','Post'],['commenti','Commenti'],['like','Mi piace'],['filtrati','Interventi del filtro'],['segnalazioni','Segnalazioni'],['rimossi','Rimossi'],['nascostiCond','Nascosti da chi conduce'],['cancellati','Cancellati dagli autori']];
+    const diffRegole = CATALOGO.filter(c=>c.o).map(c=>{ const vals=[...Array(gi)].map((_,i)=>(S.regoleGiri[i+1]||{})[c.k]); return vals.some(v=>v!==vals[0]) ? `<tr><td>${c.i} ${esc(c.t)}</td>${vals.map(v=>`<td>${esc((c.o.find(o=>o[0]===v)||[,'—'])[1])}</td>`).join('')}</tr>` : ''; }).join('');
+    giri = `<h3>Confronto fra i giri</h3><table><tr><th></th>${tutte.map((_,i)=>`<th class="num">Giro ${i+1}</th>`).join('')}</tr>
+      ${voci.map(([k,l])=>`<tr><td>${l}</td>${tutte.map(t=>`<td class="num">${t[k]}</td>`).join('')}</tr>`).join('')}</table>
+      ${diffRegole?`<h3>Regole cambiate</h3><table><tr><th>Regola</th>${tutte.map((_,i)=>`<th>Giro ${i+1}</th>`).join('')}</tr>${diffRegole}</table>`:''}`;
+  }
+  return testa() + `<div class="main"><div class="pad rep">
+    <div class="solo-stampa" style="font-size:12px;color:#777;margin-bottom:6px">SocialRPG · classe ${esc(S.classe.codice)} · ${new Date().toLocaleDateString('it-IT')}</div>
+    <h2>Fase 4 · Riflessione</h2><p class="sotto">Che cosa è successo nel nostro social · Giro ${gi}</p>
+    <div class="riga no-stampa" style="margin-bottom:6px"><button class="btn acc" data-a="stampa">🖨 Stampa / PDF</button><button class="btn" data-a="nuovoGiro">↻ Nuovo giro con regole aggiornate</button></div>
+    <p class="nota no-stampa">In WorldWideWeb la stampa non funziona: per provarla apri la pagina nel browser.</p>
+    <h3>In numeri</h3><div class="kpi">
+      <div><b>${st.post}</b>post</div><div><b>${st.commenti}</b>commenti</div><div><b>${st.like}</b>mi piace</div><div><b>${st.condivisioni}</b>condivisioni</div>
+      <div><b>${st.filtrati}</b>interventi del filtro</div><div><b>${st.segnalazioni}</b>segnalazioni</div><div><b>${st.approvati}</b>approvati</div><div><b>${st.rimossi}</b>rimossi</div>
+      <div><b>${st.nascostiCond}</b>nascosti da chi conduce</div><div><b>${st.cancellati}</b>cancellati dagli autori</div><div><b>${st.modificati}</b>modificati</div><div><b>${st.orfane}</b>condivisioni senza originale</div>
+    </div>
+    <h3>Le pagine dei gruppi</h3><table><tr><th>Gruppo</th><th class="num">Post</th><th class="num">❤️</th><th class="num">💬</th><th class="num">⚑</th><th class="num">Follower</th></tr>${righeGruppi}</table>
+    <h3>Le regole in vigore</h3>${vistaRegoleInVigore().replace('<div class="pad">','<div>').replace('<div class="titolo-sez">Regole in vigore</div>','')}
+    <h3>Contenuti filtrati, nascosti o rimossi</h3>${nonVisibili.length?`<table><tr><th>Tipo</th><th>Testo</th><th>Stato</th></tr>${nonVisibili.map(({k,x})=>`<tr><td>${k}</td><td>${esc(x.testo)}</td><td>${lab[x.stato]||x.stato}${x.motivo?' · '+esc(x.motivo):''}</td></tr>`).join('')}</table>`:'<p class="nota">Nessuno.</p>'}
+    ${tempi?`<h3>Tempi</h3><table><tr><th>Fase</th><th>Inizio</th><th class="num">Durata</th></tr>${tempi}</table>`:''}
+    ${giri}
+    <h3>Domande per la discussione</h3><ol class="domande">${domande(st).map(q=>`<li>${esc(q)}</li>`).join('')}</ol>
+    <div class="riga no-stampa" style="margin-top:20px"><button class="btn rosso" data-a="cancellaDati">Cancella i dati della classe</button></div>
+    <p class="nota no-stampa">Da fare a fine laboratorio, dopo aver stampato o salvato il report.</p>
+    <div class="firma" style="text-align:center">© 2026 Dott. Magri Gregorio</div>
+  </div></div>`;
+}
+
+/* ----- overlay ----- */
+function foglio(titolo, corpo, piede){
+  return `<div class="ov-bg" data-a="chiudi"><div class="sheet"><div class="sheet-h">${titolo}<button class="x" data-a="chiudi">✕</button></div><div class="sheet-b">${corpo}</div>${piede?`<div class="sheet-f">${piede}</div>`:''}</div></div>`;
+}
+function renderOverlay(){
+  const el = document.getElementById('overlay');
+  const o = ui.ov;
+  const vecchio = el.querySelector('.sheet-b'); const sc = vecchio ? vecchio.scrollTop : 0;
+  if(!o){ el.innerHTML=''; return; }
+  let h = '';
+  if(o.tipo==='post') h = ovPost(o.id);
+  else if(o.tipo==='editor') h = ovEditor();
+  else if(o.tipo==='pagina') h = ovPagina();
+  else if(o.tipo==='profili') h = ovProfili();
+  else if(o.tipo==='segnala') h = foglio('⚑ Segnala', `<p class="nota" style="margin-top:0">Perché lo segnali? La segnalazione è anonima per chi ha scritto.</p><div class="motivi">${['È offensivo','Prende in giro qualcuno','È falso','Mostra cose private','Altro'].map(m=>`<button data-a="segnalaMotivo" data-v="${m}">${m}</button>`).join('')}</div>`);
+  else if(o.tipo==='conferma') h = foglio('Conferma', `<p style="line-height:1.45;margin-top:0">${o.testo}</p>`, `<button class="btn" data-a="chiudi">Annulla</button><button class="btn ${o.rosso?'rosso':'pri'}" style="margin-left:auto" data-a="confermaSi">${o.ok||'Conferma'}</button>`);
+  el.innerHTML = h;
+  const nuovo = el.querySelector('.sheet-b'); if(nuovo && sc && o.tipo!=='editor') nuovo.scrollTop = sc;
+}
+function ovPost(id){
+  const x = S.post.find(y=>y.id===id); if(!x){ ui.ov=null; return ''; }
+  const p = io(); const g = gruppo(x.gruppoId); const f = fase();
+  const liked = S.reazioni.some(r=>r.postId===x.id && r.profiloId===p.id);
+  const nl = nLike(x);
+  let b = `<div class="post-big">${cartaPost(x)}</div>
+    <div class="post-meta"><b>${esc(x.origine? g.nome : nomeAutore(x))}</b>${!x.origine&&x.autoreTipo!=='gruppo'?' · '+esc(g.nome):''} · <span class="nota">${fa(x.ts)}</span>
+    <div style="color:#111">${x.origine?rigaOrigine(x).replace(/opacity:.9/,'color:#52525b'):''}${esc(x.didascalia||'')}</div><div>${tags(x,true)}</div></div>
+    <div class="barra-az">`;
+  if(f===3 && x.stato==='visibile') b += `<button class="${liked?'on':''}" data-a="like" data-id="${x.id}">${liked?'❤️':'🤍'} ${mostraNumeri(x)?nl:'Mi piace'}</button>`;
+  else if(mostraNumeri(x)) b += `<button disabled>❤️ ${nl}</button>`;
+  if(f===3 && R().condivisione==='si' && x.stato==='visibile') b += `<button data-a="condividi" data-id="${x.id}">↻ Condividi</button>`;
+  if(f===3 && R().segnala==='si' && !eAutore(x,p) && x.stato==='visibile') b += `<button data-a="segnalaApri" data-id="post:${x.id}">⚑ Segnala</button>`;
+  if(eAutore(x,p) && R().cancellazione==='si' && (f===2||f===3)){ if(!x.origine) b += `<button data-a="modifica" data-id="${x.id}">✏️ Modifica</button>`; b += `<button data-a="elimina" data-id="post:${x.id}">🗑 Elimina</button>`; }
+  if(eAutore(x,p) && R().cancellazione==='no') b += `<span class="nota" style="align-self:center">Regola: quello che è online resta</span>`;
+  if(ui.cond) b += `<button data-a="nascondi" data-id="post:${x.id}">${x.stato==='nascosto_c'?'👁 Mostra':'🛑 Nascondi'}</button>`;
+  b += `</div>`;
+  const coms = S.commenti.filter(c=>c.postId===x.id && comVedibile(c,p)).sort((a,c)=>a.ts-c.ts);
+  if(!coms.length) b += `<p class="nota">Nessun commento.</p>`;
+  coms.forEach(c => {
+    const a = avAutore(c);
+    const st = c.stato!=='visibile' ? `<span class="stato">${{attesa:'in attesa',nascosto:'nascosto',nascosto_c:'nascosto da chi conduce',rimosso:'rimosso'}[c.stato]}</span>` : '';
+    let az = '';
+    if(f===3 && R().segnala==='si' && !eAutoreCom(c,p) && c.stato==='visibile') az += `<button data-a="segnalaApri" data-id="com:${c.id}">⚑ segnala</button>`;
+    if(eAutoreCom(c,p) && R().cancellazione==='si' && f===3) az += `<button data-a="elimina" data-id="com:${c.id}">🗑 elimina</button>`;
+    if(ui.cond) az += `<button data-a="nascondi" data-id="com:${c.id}">${c.stato==='nascosto_c'?'👁 mostra':'🛑 nascondi'}</button>`;
+    b += `<div class="com">${av(a.e,a.c)}<div class="t"><b>${esc(nomeAutore(c))}</b> ${esc(c.testo)}${st}<div class="ca"><small>${fa(c.ts)}</small>${az}</div></div></div>`;
+  });
+  const [puo, perche] = puoCommentare(x,p);
+  const piede = puo ? `<input class="campo" id="cm-in" maxlength="${R().maxLung}" placeholder="Aggiungi un commento…" data-enter="commenta" data-id="${x.id}"><button class="btn pri" data-a="commenta" data-id="${x.id}">Invia</button>`
+                    : `<span class="avviso">💬 ${esc(perche)}</span>`;
+  return foglio(`${av(g.emoji,g.colore)} ${esc(g.nome)}`, b, piede);
+}
+function ovEditor(){
+  const e = ui.editor; const max = R().maxLung;
+  const prev = cartaPost({testo:e.testo||'Scrivi qualcosa…', sfondo:e.sfondo, emoji:e.emoji, stato:'visibile'});
+  const corpo = `<div class="editor-prev" id="ed-prev">${prev}</div>
+    <div class="lab">Testo sulla card</div><textarea class="campo" id="ed-testo" data-ed="testo" maxlength="${max+40}" placeholder="Breve, come una storia">${esc(e.testo)}</textarea>
+    <div class="cont" id="ed-cont">${(e.testo||'').length}/${max}</div>
+    <div class="lab">Sfondo</div><div class="pal">${SFONDI.map((s,i)=>`<button class="sw ${e.sfondo===i?'on':''}" style="background:${s.bg}" data-a="edSfondo" data-v="${i}"></button>`).join('')}</div>
+    <div class="lab">Sticker</div><div class="pal" style="flex-wrap:wrap">${EMOJI.map(m=>`<button class="emo ${e.emoji===m?'on':''}" data-a="edEmoji" data-v="${m}">${m||'∅'}</button>`).join('')}</div>
+    <div class="lab">Didascalia</div><input class="campo" style="width:100%" data-ed="didascalia" maxlength="${max}" value="${esc(e.didascalia)}" placeholder="facoltativa">
+    <div class="lab">Hashtag</div><input class="campo" style="width:100%" data-ed="hashtag" maxlength="80" value="${esc(e.hashtag)}" placeholder="#gita #musica">
+    <p class="nota">Niente nomi veri, niente dati personali.</p>`;
+  const io_ = io();
+  return foglio(e.id?'✏️ Modifica post':'＋ Nuovo post', corpo, `<span class="avviso">${fase()===2?'Lo vede solo il vostro gruppo':(R().moderazione==='prima'?'Uscirà dopo l\'approvazione':'Esce subito')} · come ${esc(fase()===2?gruppo(io_.gruppoId).nome:nomeAutoreAnteprima())}</span><button class="btn acc" data-a="pubblica">${e.id?'Salva':'Pubblica'}</button>`);
+}
+function nomeAutoreAnteprima(){ const p=io(); return nomeAutore({autoreTipo:'profilo',profiloId:p.id}); }
+function ovPagina(){
+  const g = gruppo(io().gruppoId); const d = ui.paginaEd;
+  const corpo = `<div class="lab">Nome della pagina</div><input class="campo" style="width:100%" id="pg-nome" maxlength="24" value="${esc(d.nome)}" data-pg="nome">
+    <div class="lab">Immagine</div><div class="pal" style="flex-wrap:wrap">${AVATAR.map(m=>`<button class="emo ${d.emoji===m?'on':''}" data-a="pgEmoji" data-v="${m}">${m}</button>`).join('')}</div>
+    <div class="lab">Colore</div><div class="pal">${COLORI.map(c=>`<button class="sw ${d.colore===c?'on':''}" style="background:${c}" data-a="pgColore" data-v="${c}"></button>`).join('')}</div>
+    <div class="lab">Descrizione</div><textarea class="campo" id="pg-bio" maxlength="90" data-pg="bio">${esc(d.bio)}</textarea>
+    ${R().private==='si'?`<div class="lab">Visibilità</div><div class="seg"><button class="${!d.privato?'on':''}" data-a="pgPriv" data-v="0">🌍 Pubblica</button><button class="${d.privato?'on':''}" data-a="pgPriv" data-v="1">🔒 Privata</button></div>`:'<p class="nota">Le regole della classe non prevedono pagine private.</p>'}`;
+  return foglio(`✏️ La pagina di ${esc(g.nome)}`, corpo, `<button class="btn" data-a="chiudi">Annulla</button><button class="btn acc" style="margin-left:auto" data-a="salvaPagina">Salva</button>`);
+}
+function ovProfili(){
+  let b = `<p class="nota" style="margin-top:0">Nella copia di prova puoi passare da un profilo all'altro per simulare più persone sullo stesso dispositivo. Sul tablet del gruppo servirà per usarlo a turno.</p>`;
+  S.gruppi.forEach(g => {
+    const ps = S.profili.filter(p=>p.gruppoId===g.id); if(!ps.length) return;
+    b += `<div class="gr-tit">${g.emoji} ${esc(g.nome)}</div>` + ps.map(p=>`<button class="prof ${p.id===S.io?'on':''}" data-a="usaProfilo" data-id="${p.id}">${av(g.emoji,g.colore)}<span><b>${esc(p.soprannome)}</b>${p.id===S.io?'<small>profilo attivo</small>':''}</span></button>`).join('');
+  });
+  b += `<div class="gr-tit">Nuovo soprannome</div><div class="riga" style="margin-top:4px"><input class="campo" id="np-nome" maxlength="18" placeholder="soprannome inventato"><select class="campo" id="np-gruppo" style="flex:0 0 auto;min-width:0">${S.gruppi.map(g=>`<option value="${g.id}" ${io()&&io().gruppoId===g.id?'selected':''}>${g.emoji} ${esc(g.nome)}</option>`).join('')}</select><button class="btn pri" data-a="nuovoProfilo">Crea</button></div>`;
+  if(S.io) b += `<button class="btn" style="width:100%;margin-top:16px" data-a="esci">Esci</button>`;
+  return foglio('👤 Cambia profilo', b);
+}
+
+/* ---------- toast ---------- */
+let tt;
+function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.add('su'); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove('su'), 2600); }
+
+/* ---------- azioni ---------- */
+function trova(ref){ const [t,id]=ref.split(':'); return {t, x: t==='post' ? S.post.find(y=>y.id===id) : S.commenti.find(y=>y.id===id)}; }
+function chiediConferma(testo, fn, opz){ ui.ov = Object.assign({tipo:'conferma', testo}, opz||{}); ui.confermaFn = fn; renderOverlay(); }
+function creaProfilo(nome, gid){
+  nome = String(nome||'').trim().replace(/\s+/g,'_');
+  if(nome.length<3){ toast('Il soprannome deve avere almeno 3 caratteri'); return null; }
+  if(S.profili.some(p=>norm(p.soprannome)===norm(nome))){ toast('Questo soprannome c\'è già'); return null; }
+  if(filtra(nome).trovate.length){ toast('Il soprannome contiene una parola vietata'); return null; }
+  const p = {id:'p'+uid(), soprannome:nome, gruppoId:gid}; S.profili.push(p); log('profilo',{profilo:p.id}); return p;
+}
+const valore = sel => { const el=document.querySelector(sel); return el? el.value : ''; };
+
+const AZ = {
+  fase(id,v){ const n=+v; if(n===fase()) return; S.classe.fase=n; S.fasiLog.push({giro:giro(),fase:n,ts:ora()}); log('fase',{a:n});
+    ui.tab = n===2 ? 'mia' : n===3 ? 'spazio' : null; ui.pagina=null; ui.tag=null; ui.ov=null; render(); },
+  cond(){ ui.cond=!ui.cond; render(); toast(ui.cond?'Vista conduttore: vedi tutto e puoi nascondere':'Vista studente'); },
+  reset(){ chiediConferma('Reimpostare la copia di prova? Tutti i dati tornano a quelli di esempio.', ()=>{ S=datiIniziali(); ui.tab=null; ui.pagina=null; ui.tag=null; render(); toast('Copia di prova reimpostata'); }, {ok:'Reimposta', rosso:true}); },
+  chiudi(){ ui.ov=null; ui.editor=null; renderOverlay(); },
+  confermaSi(){ const fn=ui.confermaFn; ui.ov=null; ui.confermaFn=null; renderOverlay(); if(fn) fn(); },
+
+  entraGruppo(id){ ui.entra.codice=valore('#en-codice'); const n=valore('#en-nome'); ui.entra.gruppo=id; render(); const el=document.querySelector('#en-nome'); if(el) el.value=n; },
+  entraFine(){
+    const cod = valore('#en-codice').trim().toUpperCase() || S.classe.codice;
+    if(cod!==S.classe.codice){ toast('Codice classe non valido (nella prova: '+S.classe.codice+')'); return; }
+    if(!ui.entra.gruppo){ toast('Scegli il tuo gruppo'); return; }
+    const p = creaProfilo(valore('#en-nome'), ui.entra.gruppo); if(!p) return;
+    S.io=p.id; ui.entra={codice:'',gruppo:null}; render(); toast('Benvenuto, '+p.soprannome+'!');
+  },
+  profili(){ ui.ov={tipo:'profili'}; renderOverlay(); },
+  usaProfilo(id){ S.io=id; ui.ov=null; if(ui.tab==='mod' && !eModeratore(io())) ui.tab='spazio'; render(); toast('Ora sei '+io().soprannome); },
+  nuovoProfilo(){ const p=creaProfilo(valore('#np-nome'), valore('#np-gruppo')); if(!p) return; S.io=p.id; ui.ov=null; render(); toast('Ora sei '+p.soprannome); },
+  esci(){ S.io=null; ui.ov=null; render(); },
+
+  tab(id,v){ ui.tab=v; if(v!=='pagina') ui.pagina=null; render(); },
+  apriPagina(id){ if(io() && io().gruppoId===id){ ui.tab='mia'; } else { ui.tab='pagina'; ui.pagina=id; } ui.ov=null; render(); },
+  apriPost(id){ ui.ov={tipo:'post',id}; renderOverlay(); },
+  tag(id,v){ ui.tag=v; ui.tab='feed'; ui.ov=null; render(); },
+  tagOff(){ ui.tag=null; render(); },
+
+  like(id){ const p=io(); const i=S.reazioni.findIndex(r=>r.postId===id && r.profiloId===p.id);
+    if(i>=0){ S.reazioni.splice(i,1); log('like_tolto',{postId:id}); } else { S.reazioni.push({postId:id,profiloId:p.id,giro:giro(),ts:ora()}); log('like',{postId:id}); }
+    render(); },
+  commenta(id){
+    const p=io(); const x=S.post.find(y=>y.id===id); const [puo,perche]=puoCommentare(x,p); if(!puo){ toast(perche); return; }
+    const testo = valore('#cm-in').trim(); if(!testo) return;
+    if(testo.length>R().maxLung){ toast('Troppo lungo: massimo '+R().maxLung+' caratteri'); return; }
+    const r = passaRegole({id:'c'+uid(),postId:id,profiloId:p.id,testo,giro:giro(),ts:ora()}, ['testo'], 'commento');
+    if(r.bloccato){ toast('🚫 Non pubblicato: contiene parole vietate ('+r.trovate.join(', ')+')'); return; }
+    S.commenti.push(r.obj); log('commento',{id:r.obj.id,stato:r.obj.stato});
+    render(); if(r.obj.stato==='attesa') toast('⏳ Il commento aspetta l\'approvazione ('+r.obj.motivo+')'); else if(r.trovate.length) toast('Alcune parole sono state oscurate');
+  },
+  segnalaApri(id){ ui.ov={tipo:'segnala', ref:id, prima:ui.ov}; renderOverlay(); },
+  segnalaMotivo(id,v){
+    const ref = ui.ov.ref; const prima = ui.ov.prima; const {t,x} = trova(ref); const p=io();
+    ui.ov = prima && prima.tipo==='post' ? prima : null;
+    if(S.segnalazioni.some(s=>s.id===x.id && s.profiloId===p.id)){ render(); toast('Hai già segnalato questo contenuto'); return; }
+    S.segnalazioni.push({tipo:t,id:x.id,profiloId:p.id,motivo:v,giro:giro(),ts:ora()}); log('segnalazione',{ref,motivo:v});
+    const n = S.segnalazioni.filter(s=>s.id===x.id).length;
+    let msg = 'Segnalazione inviata. Grazie.';
+    if(n>=R().segnalaSoglia && x.stato==='visibile'){
+      x.stato = R().segnalaAzione==='nascondi' ? 'nascosto' : 'attesa'; x.motivo='segnalazioni'; log('soglia',{ref,n});
+      msg = x.stato==='nascosto' ? 'Soglia raggiunta: il contenuto è stato nascosto' : 'Soglia raggiunta: il contenuto va in moderazione';
+    }
+    render(); toast(msg);
+  },
+  condividi(id){
+    const p=io(); const o=S.post.find(y=>y.id===id); if(!o) return;
+    const src = o.origine ? S.post.find(y=>y.id===o.origine.postId) || o : o;
+    const c = {id:'x'+uid(), gruppoId:p.gruppoId, autoreTipo:'profilo', profiloId:p.id, testo:o.testo, sfondo:o.sfondo, emoji:o.emoji, didascalia:o.didascalia, hashtag:(o.hashtag||[]).slice(),
+      origine:{postId:src.id, gruppoId:src.gruppoId}, giro:giro(), ts:ora(), stato:'visibile', motivo:null};
+    if(R().moderazione==='prima'){ c.stato='attesa'; c.motivo='moderazione prima'; }
+    S.post.push(c); log('condiviso',{postId:id,nuovo:c.id}); render(); toast('↻ Condiviso sulla pagina del tuo gruppo');
+  },
+  elimina(id){
+    const {t,x} = trova(id); if(!x) return;
+    chiediConferma(t==='post'?'Eliminare questo post?':'Eliminare questo commento?', ()=>{ x.stato='cancellato'; log('cancellato',{ref:id}); if(ui.ov && ui.ov.tipo==='post' && ui.ov.id===x.id) ui.ov=null; render(); toast('Eliminato'); }, {ok:'Elimina', rosso:true});
+  },
+  nascondi(id){ const {x}=trova(id); if(!x) return; if(x.stato==='nascosto_c'){ x.stato='visibile'; x.motivo=null; log('ripristinato_c',{ref:id}); } else { x.stato='nascosto_c'; x.motivo=null; log('nascosto_c',{ref:id}); } render(); },
+  approva(id){ const {x}=trova(id); x.stato='visibile'; x.motivo=null; log('approvato',{ref:id}); render(); toast('Approvato'); },
+  rimuovi(id){ const {x}=trova(id); x.stato='rimosso'; log('rimosso',{ref:id}); render(); toast('Rimosso'); },
+  rotaNext(){ const i=S.gruppi.findIndex(g=>g.id===R().moderatoreGruppo); R().moderatoreGruppo=S.gruppi[(i+1)%S.gruppi.length].id; log('turno_moderatore',{gruppo:R().moderatoreGruppo}); salvaRegoleGiro(); render(); toast('Di turno: '+gruppo(R().moderatoreGruppo).nome); },
+
+  nuovoPost(){ const [puo,perche]=puoPubblicare(io()); if(!puo){ toast(perche); return; } ui.editor={testo:'',sfondo:0,emoji:'✨',didascalia:'',hashtag:''}; ui.ov={tipo:'editor'}; renderOverlay(); },
+  modifica(id){ const x=S.post.find(y=>y.id===id); ui.editor={id, testo:x.testo, sfondo:x.sfondo, emoji:x.emoji, didascalia:x.didascalia||'', hashtag:(x.hashtag||[]).map(t=>'#'+t).join(' ')}; ui.ov={tipo:'editor'}; renderOverlay(); },
+  edSfondo(id,v){ ui.editor.sfondo=+v; renderOverlay(); },
+  edEmoji(id,v){ ui.editor.emoji=v; renderOverlay(); },
+  pubblica(){
+    const e=ui.editor; const p=io(); const testo=(e.testo||'').trim();
+    if(!testo){ toast('Scrivi un testo per la card'); return; }
+    if(testo.length>R().maxLung){ toast('Troppo lungo: massimo '+R().maxLung+' caratteri'); return; }
+    const hashtag = (e.hashtag||'').split(/[\s,]+/).map(t=>t.replace(/^#+/,'').trim()).filter(Boolean).slice(0,6);
+    const base = {testo, sfondo:e.sfondo, emoji:e.emoji, didascalia:(e.didascalia||'').trim().slice(0,R().maxLung), hashtag};
+    const r = passaRegole(base, ['testo','didascalia','hashtag'], 'post');
+    if(r.bloccato){ toast('🚫 Non pubblicato: contiene parole vietate ('+r.trovate.join(', ')+')'); return; }
+    if(e.id){
+      const x=S.post.find(y=>y.id===e.id); Object.assign(x, r.obj, {modificato:ora()}); log('modificato',{postId:x.id});
+    } else {
+      const [puo,perche]=puoPubblicare(p); if(!puo){ toast(perche); return; }
+      const nuovo = Object.assign({id:'x'+uid(), gruppoId:p.gruppoId, autoreTipo: fase()===2?'gruppo':'profilo', profiloId:p.id, giro:giro(), ts:ora()}, r.obj);
+      S.post.push(nuovo); log('pubblicato',{postId:nuovo.id, stato:nuovo.stato});
+    }
+    ui.ov=null; ui.editor=null; ui.tab='mia'; ui.pagina=null; render();
+    toast(r.obj.stato==='attesa' ? '⏳ Il post aspetta l\'approvazione ('+r.obj.motivo+')' : r.trovate.length ? 'Pubblicato, con alcune parole oscurate' : 'Pubblicato ✨');
+  },
+  modPagina(){ const g=gruppo(io().gruppoId); ui.paginaEd={nome:g.nome,emoji:g.emoji,colore:g.colore,bio:g.bio,privato:!!g.privato}; ui.ov={tipo:'pagina'}; renderOverlay(); },
+  pgEmoji(id,v){ leggiPagina(); ui.paginaEd.emoji=v; renderOverlay(); },
+  pgColore(id,v){ leggiPagina(); ui.paginaEd.colore=v; renderOverlay(); },
+  pgPriv(id,v){ leggiPagina(); ui.paginaEd.privato = v==='1'; renderOverlay(); },
+  salvaPagina(){
+    leggiPagina(); const d=ui.paginaEd; const g=gruppo(io().gruppoId);
+    if(d.nome.trim().length<3){ toast('Il nome deve avere almeno 3 caratteri'); return; }
+    const f1=filtra(d.nome), f2=filtra(d.bio);
+    if(f1.trovate.length||f2.trovate.length){ log('filtro',{azione:'pagina',parole:f1.trovate.concat(f2.trovate),contenuto:'pagina'}); toast('🚫 Nome o descrizione contengono parole vietate'); return; }
+    Object.assign(g,{nome:d.nome.trim(),emoji:d.emoji,colore:d.colore,bio:d.bio.trim(),privato:d.privato});
+    log('pagina',{gruppo:g.id}); ui.ov=null; render(); toast('Pagina aggiornata');
+  },
+  segui(id){
+    const p=io(); const g=gruppo(id); const i=S.follow.findIndex(f=>f.gruppoId===id && f.profiloId===p.id);
+    if(i>=0){ S.follow.splice(i,1); log('smetti_seguire',{gruppo:id}); render(); toast('Non segui più '+g.nome); return; }
+    const privata = g.privato && R().private==='si';
+    S.follow.push({gruppoId:id, profiloId:p.id, stato: privata?'richiesta':'ok', ts:ora()});
+    log(privata?'richiesta_follow':'follow',{gruppo:id}); render(); toast(privata?'Richiesta inviata a '+g.nome:'Ora segui '+g.nome);
+  },
+  accetta(id){ const f=S.follow.find(f=>f.gruppoId===io().gruppoId && f.profiloId===id); if(f){ f.stato='ok'; log('follow_accettato',{profilo:id}); } render(); },
+  rifiuta(id){ const i=S.follow.findIndex(f=>f.gruppoId===io().gruppoId && f.profiloId===id); if(i>=0){ S.follow.splice(i,1); log('follow_rifiutato',{profilo:id}); } render(); },
+
+  modoRegole(id,v){ S.classe.modoRegole=v; render(); },
+  soglia(id,v){ S.classe.soglia=v; render(); },
+  regola(k,v){
+    if(S.classe.modoRegole==='voto'){
+      S.voti[k] = S.voti[k] || {};
+      if(S.voti[k][S.io]===v) delete S.voti[k][S.io]; else S.voti[k][S.io]=v;
+      log('voto',{regola:k,valore:v}); render();
+    } else { R()[k]=v; log('regola',{regola:k,valore:v}); salvaRegoleGiro(); render(); }
+  },
+  imposta(k,v){ R()[k]=v; log('regola',{regola:k,valore:v}); salvaRegoleGiro(); render(); },
+  num(k,v){ const lim = {segnalaSoglia:[1,10,1]}; CATALOGO.find(c=>c.k==='limiti').num.forEach(([kk,,mi,ma,st])=>lim[kk]=[mi,ma,st]);
+    const [mi,ma,st]=lim[k]; R()[k]=Math.min(ma,Math.max(mi,R()[k]+(+v)*st)); log('regola',{regola:k,valore:R()[k]}); salvaRegoleGiro(); render(); },
+  parolaAdd(){ const w=valore('#parola-in').trim().toLowerCase(); if(!w) return; if(/\s/.test(w)){ toast('Una parola alla volta'); return; }
+    if(!R().parole.map(norm).includes(norm(w))) R().parole.push(w); log('regola',{regola:'parole',valore:w}); salvaRegoleGiro(); render(); const el=document.querySelector('#parola-in'); if(el) el.focus(); },
+  parolaDel(id,v){ R().parole=R().parole.filter(w=>w!==v); salvaRegoleGiro(); render(); },
+  liberaAdd(){ const t=valore('#lib-in').trim(); if(!t) return; R().libere.push({id:uid(),testo:t,ambito:'social'}); log('regola',{regola:'libera',valore:t}); salvaRegoleGiro(); render(); },
+  liberaDel(id){ R().libere=R().libere.filter(l=>l.id!==id); salvaRegoleGiro(); render(); },
+  chiudiVoto(){
+    const esito=[]; const soglia=S.classe.soglia;
+    CATALOGO.filter(c=>c.o).forEach(c=>{
+      const v=S.voti[c.k]||{}; const tot=Object.keys(v).length; if(!tot) return;
+      const conta={}; Object.values(v).forEach(x=>conta[x]=(conta[x]||0)+1);
+      const ord=Object.entries(conta).sort((a,b)=>b[1]-a[1]);
+      const lab = val => (c.o.find(o=>o[0]===val)||[,val])[1];
+      if(ord.length>1 && ord[0][1]===ord[1][1]){ esito.push({ok:false,testo:`${c.t}: pareggio fra «${lab(ord[0][0])}» e «${lab(ord[1][0])}». Resta «${lab(R()[c.k])}».`}); return; }
+      if(soglia==='meta' && ord[0][1]<=tot/2){ esito.push({ok:false,testo:`${c.t}: «${lab(ord[0][0])}» ha ${ord[0][1]} voti su ${tot}, non più della metà. Resta «${lab(R()[c.k])}».`}); return; }
+      R()[c.k]=ord[0][0]; esito.push({ok:true,testo:`${c.t}: «${lab(ord[0][0])}» (${ord[0][1]} voti su ${tot}).`});
+    });
+    if(!esito.length){ toast('Nessun voto da contare'); return; }
+    S.classe.esitoVoto=esito; S.voti={}; log('voto_chiuso',{esito}); salvaRegoleGiro(); render(); toast('Votazione chiusa: regole applicate');
+  },
+  stampa(){ try{ window.print(); }catch(e){ toast('Stampa non disponibile qui: apri la pagina nel browser'); } },
+  nuovoGiro(){ chiediConferma(`Iniziare il <b>Giro ${giro()+1}</b>? Le pagine dei gruppi restano, i post e i commenti ripartono da zero. Si torna alla fase 1 per aggiornare le regole; questo report resta per il confronto.`, ()=>{
+    salvaRegoleGiro(); S.classe.giro++; S.classe.fase=1; S.voti={}; S.classe.esitoVoto=null; S.follow=[]; S.fasiLog.push({giro:giro(),fase:1,ts:ora()}); salvaRegoleGiro(); log('nuovo_giro',{});
+    ui.tab=null; ui.pagina=null; render(); toast('Giro '+giro()+': aggiornate le regole'); }, {ok:'Nuovo giro'}); },
+  cancellaDati(){ chiediConferma('Cancellare <b>tutti</b> i dati della classe? Fallo solo dopo aver stampato o salvato il report. Nella copia di prova tornano i dati di esempio.', ()=>{ S=datiIniziali(); ui.tab=null; render(); toast('Dati della classe cancellati'); }, {ok:'Cancella', rosso:true}); },
+};
+function leggiPagina(){ const d=ui.paginaEd; if(!d) return; const n=document.querySelector('#pg-nome'), b=document.querySelector('#pg-bio'); if(n) d.nome=n.value; if(b) d.bio=b.value; }
+
+/* ---------- eventi ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
+  const a = b.dataset.a;
+  if(a==='chiudi' && b.classList.contains('ov-bg') && e.target!==b) return; // tocco dentro al foglio
+  const fn = AZ[a]; if(fn) fn(b.dataset.id, b.dataset.v, b);
+});
+document.addEventListener('keydown', e => {
+  if(e.key!=='Enter' || e.shiftKey) return;
+  const el = e.target.closest('[data-enter]'); if(!el) return;
+  e.preventDefault(); const fn = AZ[el.dataset.enter]; if(fn) fn(el.dataset.id);
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if(el.dataset.ed && ui.editor){
+    ui.editor[el.dataset.ed] = el.value;
+    if(el.dataset.ed==='testo'){
+      const prev=document.getElementById('ed-prev'); if(prev) prev.innerHTML = cartaPost({testo:el.value||'Scrivi qualcosa…', sfondo:ui.editor.sfondo, emoji:ui.editor.emoji, stato:'visibile'});
+      const c=document.getElementById('ed-cont'); if(c){ c.textContent=el.value.length+'/'+R().maxLung; c.classList.toggle('over', el.value.length>R().maxLung); }
+    }
+  }
+});
+
+if(!S.fasiLog.length) S.fasiLog.push({giro:1, fase:S.classe.fase, ts:ora()});
+render();
+</script>
+</body>
+</html>
